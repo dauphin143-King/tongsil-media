@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>통실 미디어 도우미</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="통실 미디어">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD30lEQVR4nO3c0XHjNhiFUTizFWTSwrqJLWfdRp7SRtpJE2lhPakhD8h4HctXlikCBIhzHjWeMQf69BM0LT58/f6jwHt+OfoAGJc4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRB9OXoA/jp7z9/O/oQRvH49Hz0IZRSysPhX6TWxBXHVnJYHJq43VGJHBOHMjbon0jvOGRxj859dL1aUcadOi9gvziUsYuey9gpDmXsqNti9ohDGbvrs6TN41BGIx0W1p/PJ9a6j7ZxGBtTaxiHMjpoushOK0TimF674dEqDueUEzA5iMRB1CQO55TOGi24yUEkDiJxEImDSBxE4iASB9FA33g7n9+//fPmlT/++vWQI9lGHE1cZvH69VkSEcfOUhaXPzN+IvYce7qljG0/fAhx7GbDmz14H+IgEsc+Ns+AkYfHHHEM8jCT1cwRRynl8el52ETu/PQPOzymiaMato9TmiyOMvYIOZn54qgk0sGscVT6aGruOIoR0tL0cVTHJnLnXZJhb7KcJI7KFNnXqeKoDulj86d/2LFRThlHMUJ2cs44qs6JbJgBI4+Ncu44qmH7GLyMssh/gtU++nyDt77l12+XjJ9FtUQc1QiJzJJFtVAc1ePTc7eHAMyVwqXz7zkuuZa50YpxVBL50LpxVPq4YvU4ihGSieM/Erkkjv/Rx2vieMsIeSGO90mkiOO6xRMRx8eW7UMcN1lzhIjjE1ZLRByftk4f4thikRGy3C37XSzy5H9xfM4iWVROK5+wVBnF5LjRallU4vjAmllU4ohWzqKy53ifMorJcUkWL8TxkyzeEEcpsgjsOZQRLT05ZHHdonHI4hbLxSGL262151DGp6wyOWSxwfnjkMVmZ45DFnc67Z5DGfc74eSQxV5OFYcs9nWSOGTRwhn2HMpoZO7JIYumZo1DFh3MF4csuplsz6GMnqaZHLLob47JoYxDzBEHhxAHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg6hJHCs8NH4ojRbc5CASB1GrOJxZumm31CYHUcM4DI8Omi6yyUHUNg7Do6nWy9t8cuijkQ4L2+O0oo/d9VnSTnsOfeyo22L225DqYxc9l7Hr1Yo+7tR5AXtfyupjs/5L9/D1+4/Ov7LyxfnbHfWJOiyOSiLXHTtoD47jNaG8GOTkO1AcjMa9FSJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImD6F/9XwVYe3+LlAAAAABJRU5ErkJggg==">
+<link rel="manifest" href="manifest.webmanifest">
+
+<style>
+  :root{color-scheme:light dark;--bg:#f6f7fb;--card:#fff;--text:#111827;--muted:#667085;--line:#d9dee8;--accent:#2563eb;--accent2:#7c3aed;--danger:#dc2626;--ok:#059669}
+  @media(prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151c2e;--text:#f3f4f6;--muted:#a7b0c0;--line:#2b3650;--accent:#60a5fa;--accent2:#a78bfa}}
+  *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+  header{position:sticky;top:0;z-index:5;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  h1{font-size:24px;margin:0}header p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+  main{max-width:760px;margin:auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.tab{min-height:52px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);font-size:16px;font-weight:750}.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgb(0 0 0/.05)}
+  h2{font-size:19px;margin:0 0 8px}.hint{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+  .pick{display:block;text-align:center;padding:20px 14px;border:2px dashed var(--line);border-radius:18px;margin-top:14px;font-weight:800;font-size:17px;background:color-mix(in srgb,var(--accent) 7%,var(--card))}.pick small{display:block;color:var(--muted);font-weight:500;margin-top:6px}
+  input[type=file]{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{font:inherit}.btn{min-height:48px;border:0;border-radius:14px;padding:0 16px;background:var(--accent);color:#fff;font-weight:800}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--line)}.btn.purple{background:var(--accent2)}.btn:disabled{opacity:.45}
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.summary div{background:color-mix(in srgb,var(--accent) 7%,var(--card));border-radius:14px;padding:11px;text-align:center}.summary strong{display:block;font-size:18px}.summary span{color:var(--muted);font-size:12px}
+  .list{display:grid;gap:9px}.item{display:grid;grid-template-columns:64px 1fr auto;gap:11px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:9px}.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#222;display:grid;place-items:center;color:#fff;font-size:26px;overflow:hidden}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}.name{font-weight:700;word-break:break-all;line-height:1.3}.meta{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.4}.check{width:28px;height:28px;accent-color:var(--accent)}
+  .status{white-space:pre-wrap;line-height:1.55;font-size:14px}.status.error{color:var(--danger)}progress{width:100%;height:12px;accent-color:var(--accent)}
+  .group{border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}.group h3{margin:0 0 4px;font-size:16px}.badge{display:inline-block;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok);font-size:12px;font-weight:800}.badge.dup{background:color-mix(in srgb,var(--danger) 12%,var(--card));color:var(--danger)}
+  label.range{display:block;margin:14px 0 4px;font-weight:700}input[type=range]{width:100%;height:36px;accent-color:var(--accent2)}
+  .notice{border-left:4px solid var(--accent2);padding:10px 12px;background:color-mix(in srgb,var(--accent2) 8%,var(--card));border-radius:0 14px 14px 0;line-height:1.55;font-size:14px}
+  @media(max-width:430px){.item{grid-template-columns:56px 1fr auto}.thumb{width:56px;height:56px}.summary strong{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>통실 미디어 도우미</h1>
+  <p>동영상을 모으고 중복 사진을 찾아요. 파일은 휴대폰 밖으로 업로드되지 않습니다.</p>
+</header>
+<main>
+  <nav class="tabs" aria-label="도구 선택">
+    <button class="tab active" data-tab="video" type="button">🎬 동영상 모으기</button>
+    <button class="tab" data-tab="photo" type="button">🖼 중복 사진 정리</button>
+  </nav>
+
+  <section id="panel-video" class="panel active">
+    <div class="card">
+      <h2>동영상 고르기</h2>
+      <p class="hint">사진 앱이나 파일 앱에서 여러 동영상을 고르세요. 고른 영상은 하나의 ZIP 파일로 묶어 저장하거나 공유할 수 있어요.</p>
+      <label class="pick" for="videoInput">동영상 여러 개 선택<small>MP4, MOV, MKV 등 · 여러 번 나눠 골라도 됩니다</small></label>
+      <input id="videoInput" type="file" accept="video/*,.mkv,.mov,.avi,.m4v,.mpg,.mpeg,.ts,.m2ts" multiple>
+      <div class="notice" style="margin-top:14px">모바일 브라우저는 원본 동영상을 다른 폴더로 이동하거나 삭제할 수 없어요. 이 앱은 선택한 영상의 사본을 ZIP으로 만들어 저장합니다.</div>
+    </div>
+    <div class="card">
+      <div class="summary">
+        <div><strong id="videoCount">0개</strong><span>선택한 영상</span></div>
+        <div><strong id="videoSize">0MB</strong><span>전체 크기</span></div>
+        <div><strong id="videoChecked">0개</strong><span>묶을 영상</span></div>
+      </div>
+      <div class="toolbar">
+        <button id="videoAll" class="btn secondary" type="button">전체 선택</button>
+        <button id="videoNone" class="btn secondary" type="button">선택 해제</button>
+        <button id="videoClear" class="btn secondary" type="button">목록 비우기</button>
+      </div>
+      <div id="videoList" class="list"><p class="hint">아직 고른 동영상이 없습니다.</p></div>
+      <progress id="videoProgress" class="hidden" max="100" value="0" style="display:none"></progress>
+      <p id="videoStatus" class="status"></p>
+      <div class="toolbar">
+        <button id="videoZip" class="btn" type="button" disabled>ZIP으로 저장</button>
+        <button id="videoShare" class="btn purple" type="button" disabled>공유하기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-photo" class="panel">
+    <div class="card">
+      <h2>사진 고르기</h2>
+      <p class="hint">사진을 여러 장 고르면 완전 중복과 비슷하게 생긴 사진을 찾아요. 남길 사진만 ZIP으로 저장할 수 있습니다.</p>
+      <label class="pick" for="photoInput">사진 여러 장 선택<small>JPG, PNG, WebP, HEIC 등 · 여러 번 나눠 골라도 됩니다</small></label>
+      <input id="photoInput" type="file" accept="image/*,.heic,.heif" multiple>
+      <label class="range" for="similarity">비슷한 사진 기준 <span id="similarityLabel">90%</span></label>
+      <input id="similarity" type="range" min="75" max="98" value="90">
+      <div class="notice">모바일 브라우저는 사진 앱의 원본을 삭제할 수 없어요. 중복을 제외한 사본을 저장한 뒤, 원본은 사진 앱에서 직접 삭제해주세요.</div>
+    </div>
+    <div class="card">
+      <div class="summary">
+        <div><strong id="photoCount">0장</strong><span>선택한 사진</span></div>
+        <div><strong id="photoGroups">0묶음</strong><span>중복·유사</span></div>
+        <div><strong id="photoSave">0MB</strong><span>줄일 수 있는 용량</span></div>
+      </div>
+      <div class="toolbar">
+        <button id="photoAnalyze" class="btn" type="button" disabled>중복 분석</button>
+        <button id="photoClear" class="btn secondary" type="button">목록 비우기</button>
+      </div>
+      <progress id="photoProgress" max="100" value="0" style="display:none"></progress>
+      <p id="photoStatus" class="status"></p>
+      <div id="photoResults"></div>
+      <div class="toolbar">
+        <button id="photoZip" class="btn" type="button" disabled>남길 사진 ZIP 저장</button>
+        <button id="photoReport" class="btn secondary" type="button" disabled>중복 목록 저장</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const state = { videos: [], photos: [], groups: [], nextId: 1 };
+const videoKeys = new Set();
+const photoKeys = new Set();
+
+document.querySelectorAll('.tab').forEach((button) => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((item) => item.classList.toggle('active', item === button));
+    document.querySelectorAll('.panel').forEach((panel) => panel.classList.toggle('active', panel.id === 'panel-' + button.dataset.tab));
+  });
+});
+
+function fmtSize(bytes) {
+  if (!bytes) return '0MB';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
+  return (unit === 0 ? value : value.toFixed(value >= 100 ? 0 : 1)) + units[unit];
+}
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function setStatus(id, message, error = false) {
+  const element = $(id);
+  element.textContent = message;
+  element.classList.toggle('error', error);
+}
+function uniqueName(name, used) {
+  const dot = name.lastIndexOf('.');
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot) : '';
+  let candidate = name;
+  let number = 1;
+  while (used.has(candidate.toLowerCase())) candidate = `${base} (${number++})${ext}`;
+  used.add(candidate.toLowerCase());
+  return candidate;
+}
+
+/* ---------- ZIP (store, no compression) ---------- */
+const crcTable = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+function crcUpdate(crc, bytes) {
+  let value = crc ^ 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) value = crcTable[(value ^ bytes[i]) & 0xff] ^ (value >>> 8);
+  return (value ^ 0xffffffff) >>> 0;
+}
+async function crcOfFile(file, onProgress) {
+  let crc = 0;
+  let read = 0;
+  if (file.stream) {
+    const reader = file.stream().getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      crc = crcUpdate(crc, value);
+      read += value.length;
+      if (onProgress) onProgress(read);
+    }
+  } else {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    crc = crcUpdate(crc, bytes);
+    if (onProgress) onProgress(file.size);
+  }
+  return crc;
+}
+function dosDateTime(date) {
+  const year = Math.max(1980, date.getFullYear());
+  return {
+    time: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+    date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()
+  };
+}
+async function makeZip(entries, onProgress) {
+  const total = entries.reduce((sum, entry) => sum + entry.file.size, 0);
+  if (total > 0xffffffff || entries.length > 65535) {
+    throw new Error('ZIP이 4GB를 넘거나 파일이 너무 많습니다. 나눠서 저장해주세요.');
+  }
+  const encoder = new TextEncoder();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  let processed = 0;
+  const used = new Set();
+
+  for (const entry of entries) {
+    const name = uniqueName(entry.name, used);
+    const nameBytes = encoder.encode(name);
+    const crc = await crcOfFile(entry.file, (read) => {
+      if (onProgress) onProgress(Math.min(100, Math.round((processed + read) / Math.max(1, total) * 100)));
+    });
+    processed += entry.file.size;
+    const stamp = dosDateTime(new Date(entry.file.lastModified || Date.now()));
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, stamp.time, true);
+    local.setUint16(12, stamp.date, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, entry.file.size, true);
+    local.setUint32(22, entry.file.size, true);
+    local.setUint16(26, nameBytes.length, true);
+    parts.push(local.buffer, nameBytes, entry.file);
+
+    const directory = new DataView(new ArrayBuffer(46));
+    directory.setUint32(0, 0x02014b50, true);
+    directory.setUint16(4, 20, true);
+    directory.setUint16(6, 20, true);
+    directory.setUint16(8, 0x0800, true);
+    directory.setUint16(10, 0, true);
+    directory.setUint16(12, stamp.time, true);
+    directory.setUint16(14, stamp.date, true);
+    directory.setUint32(16, crc, true);
+    directory.setUint32(20, entry.file.size, true);
+    directory.setUint32(24, entry.file.size, true);
+    directory.setUint16(28, nameBytes.length, true);
+    directory.setUint32(42, offset, true);
+    central.push(directory.buffer, nameBytes);
+    offset += 30 + nameBytes.length + entry.file.size;
+  }
+
+  const centralSize = central.reduce((sum, part) => sum + part.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, entries.length, true);
+  end.setUint16(10, entries.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type: 'application/zip' });
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+async function shareFiles(files, title) {
+  if (!navigator.share || !navigator.canShare || !navigator.canShare({ files })) {
+    throw new Error('이 브라우저에서는 파일 공유를 지원하지 않습니다. ZIP으로 저장해주세요.');
+  }
+  await navigator.share({ files, title });
+}
+
+/* ---------- Video collector ---------- */
+function renderVideos() {
+  const checked = state.videos.filter((item) => item.checked);
+  $('videoCount').textContent = state.videos.length + '개';
+  $('videoSize').textContent = fmtSize(state.videos.reduce((sum, item) => sum + item.file.size, 0));
+  $('videoChecked').textContent = checked.length + '개';
+  $('videoZip').disabled = !checked.length;
+  $('videoShare').disabled = !checked.length;
+  $('videoList').innerHTML = state.videos.length ? state.videos.map((item) => `
+    <label class="item">
+      <span class="thumb">${item.thumb ? `<img src="${item.thumb}" alt="">` : '🎬'}</span>
+      <span><span class="name">${escapeHtml(item.file.name)}</span><span class="meta">${fmtSize(item.file.size)}${item.duration ? ' · ' + item.duration.toFixed(1) + '초' : ''}</span></span>
+      <input class="check video-check" type="checkbox" data-id="${item.id}" ${item.checked ? 'checked' : ''}>
+    </label>`).join('') : '<p class="hint">아직 고른 동영상이 없습니다.</p>';
+  document.querySelectorAll('.video-check').forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      const item = state.videos.find((video) => video.id === Number(checkbox.dataset.id));
+      if (item) item.checked = checkbox.checked;
+      renderVideos();
+    });
+  });
+}
+async function makeVideoThumb(item) {
+  const url = URL.createObjectURL(item.file);
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout')), 8000);
+      video.addEventListener('loadedmetadata', () => { clearTimeout(timer); resolve(); }, { once: true });
+      video.addEventListener('error', () => { clearTimeout(timer); reject(new Error('decode')); }, { once: true });
+      video.src = url;
+    });
+    item.duration = Number.isFinite(video.duration) ? video.duration : 0;
+    video.currentTime = Math.min(1, Math.max(0, item.duration / 2));
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 5000);
+      video.addEventListener('seeked', () => { clearTimeout(timer); resolve(); }, { once: true });
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 160;
+    const context = canvas.getContext('2d');
+    const scale = Math.max(160 / video.videoWidth, 160 / video.videoHeight);
+    const width = video.videoWidth * scale;
+    const height = video.videoHeight * scale;
+    context.drawImage(video, (160 - width) / 2, (160 - height) / 2, width, height);
+    item.thumb = canvas.toDataURL('image/jpeg', 0.72);
+  } catch (_) {
+    item.thumb = '';
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function addVideos(files) {
+  let added = 0;
+  for (const file of files) {
+    const key = `${file.name}|${file.size}|${file.lastModified}`;
+    if (videoKeys.has(key)) continue;
+    videoKeys.add(key);
+    const item = { id: state.nextId++, file, checked: true, thumb: '', duration: 0 };
+    state.videos.push(item);
+    added++;
+    makeVideoThumb(item).then(renderVideos);
+  }
+  renderVideos();
+  setStatus('videoStatus', added ? `${added}개 동영상을 추가했어요.` : '이미 추가된 동영상입니다.');
+}
+$('videoInput').addEventListener('change', (event) => {
+  addVideos(Array.from(event.target.files || []));
+  event.target.value = '';
+});
+$('videoAll').addEventListener('click', () => { state.videos.forEach((item) => item.checked = true); renderVideos(); });
+$('videoNone').addEventListener('click', () => { state.videos.forEach((item) => item.checked = false); renderVideos(); });
+$('videoClear').addEventListener('click', () => { state.videos = []; videoKeys.clear(); renderVideos(); setStatus('videoStatus', ''); });
+$('videoZip').addEventListener('click', async () => {
+  const selected = state.videos.filter((item) => item.checked);
+  const total = selected.reduce((sum, item) => sum + item.file.size, 0);
+  if (total > 2 * 1024 * 1024 * 1024 && !confirm('ZIP이 2GB를 넘습니다. 휴대폰 저장 공간과 시간이 많이 필요해요. 계속할까요?')) return;
+  const progress = $('videoProgress');
+  progress.style.display = 'block';
+  progress.value = 0;
+  $('videoZip').disabled = true;
+  try {
+    const zip = await makeZip(selected.map((item) => ({ name: item.file.name, file: item.file })), (value) => progress.value = value);
+    downloadBlob(zip, '모은-동영상.zip');
+    setStatus('videoStatus', `${selected.length}개 동영상을 ZIP으로 저장했어요. 다운로드 폴더나 파일 앱에서 확인하세요.`);
+  } catch (error) {
+    setStatus('videoStatus', error.message, true);
+  } finally {
+    progress.style.display = 'none';
+    renderVideos();
+  }
+});
+$('videoShare').addEventListener('click', async () => {
+  const selected = state.videos.filter((item) => item.checked).map((item) => item.file);
+  try {
+    await shareFiles(selected, '모은 동영상');
+  } catch (error) {
+    if (error.name !== 'AbortError') setStatus('videoStatus', error.message, true);
+  }
+});
+
+/* ---------- Duplicate photos ---------- */
+function renderPhotoSummary() {
+  const removable = state.groups.flatMap((group) => group.items.filter((item) => item.remove));
+  $('photoCount').textContent = state.photos.length + '장';
+  $('photoGroups').textContent = state.groups.length + '묶음';
+  $('photoSave').textContent = fmtSize(removable.reduce((sum, item) => sum + item.file.size, 0));
+  $('photoAnalyze').disabled = state.photos.length < 2;
+  $('photoZip').disabled = !state.photos.length;
+  $('photoReport').disabled = !state.groups.length;
+}
+function addPhotos(files) {
+  let added = 0;
+  for (const file of files) {
+    const key = `${file.name}|${file.size}|${file.lastModified}`;
+    if (photoKeys.has(key)) continue;
+    photoKeys.add(key);
+    state.photos.push({
+      id: state.nextId++, file, url: URL.createObjectURL(file),
+      hash: '', dhash: null, width: 0, height: 0, remove: false, analyzed: false
+    });
+    added++;
+  }
+  state.groups = [];
+  $('photoResults').innerHTML = '';
+  renderPhotoSummary();
+  setStatus('photoStatus', added ? `${added}장 추가했어요. 중복 분석을 눌러주세요.` : '이미 추가된 사진입니다.');
+}
+$('photoInput').addEventListener('change', (event) => {
+  addPhotos(Array.from(event.target.files || []));
+  event.target.value = '';
+});
+$('similarity').addEventListener('input', (event) => $('similarityLabel').textContent = event.target.value + '%');
+$('photoClear').addEventListener('click', () => {
+  state.photos.forEach((item) => URL.revokeObjectURL(item.url));
+  state.photos = [];
+  state.groups = [];
+  photoKeys.clear();
+  $('photoResults').innerHTML = '';
+  renderPhotoSummary();
+  setStatus('photoStatus', '');
+});
+
+async function sha256(file) {
+  const bytes = await file.arrayBuffer();
+  if (crypto?.subtle) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  let hash = 0xcbf29ce484222325n;
+  const view = new Uint8Array(bytes);
+  for (const byte of view) {
+    hash ^= BigInt(byte);
+    hash = BigInt.asUintN(64, hash * 0x100000001b3n);
+  }
+  return 'fnv-' + hash.toString(16);
+}
+async function imageInfo(item) {
+  try {
+    const bitmap = await createImageBitmap(item.file);
+    item.width = bitmap.width;
+    item.height = bitmap.height;
+    const canvas = document.createElement('canvas');
+    canvas.width = 9;
+    canvas.height = 8;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(bitmap, 0, 0, 9, 8);
+    bitmap.close?.();
+    const pixels = context.getImageData(0, 0, 9, 8).data;
+    const gray = [];
+    for (let i = 0; i < pixels.length; i += 4) gray.push(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
+    const bits = [];
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits.push(gray[y * 9 + x] > gray[y * 9 + x + 1] ? 1 : 0);
+    item.dhash = bits;
+  } catch (_) {
+    item.dhash = null;
+  }
+}
+function similarity(a, b) {
+  if (!a || !b) return 0;
+  let same = 0;
+  for (let i = 0; i < 64; i++) if (a[i] === b[i]) same++;
+  return same / 64 * 100;
+}
+async function analyzePhotos() {
+  const progress = $('photoProgress');
+  progress.style.display = 'block';
+  progress.value = 0;
+  $('photoAnalyze').disabled = true;
+  try {
+    for (let i = 0; i < state.photos.length; i++) {
+      const item = state.photos[i];
+      item.remove = false;
+      if (!item.analyzed) {
+        item.hash = await sha256(item.file);
+        await imageInfo(item);
+        item.analyzed = true;
+      }
+      progress.value = Math.round((i + 1) / state.photos.length * 100);
+      setStatus('photoStatus', `사진 분석 중 ${i + 1}/${state.photos.length}`);
+    }
+
+    const threshold = Number($('similarity').value);
+    const assigned = new Set();
+    const groups = [];
+    for (let i = 0; i < state.photos.length; i++) {
+      if (assigned.has(state.photos[i].id)) continue;
+      const group = [state.photos[i]];
+      let exact = true;
+      for (let j = i + 1; j < state.photos.length; j++) {
+        if (assigned.has(state.photos[j].id)) continue;
+        const sameFile = state.photos[i].file.size === state.photos[j].file.size && state.photos[i].hash === state.photos[j].hash;
+        const similar = similarity(state.photos[i].dhash, state.photos[j].dhash) >= threshold;
+        if (sameFile || similar) {
+          group.push(state.photos[j]);
+          if (!sameFile) exact = false;
+        }
+      }
+      if (group.length > 1) {
+        group.sort((a, b) => (b.width * b.height - a.width * a.height) || (b.file.size - a.file.size));
+        group.forEach((item, index) => {
+          assigned.add(item.id);
+          item.remove = index > 0;
+        });
+        groups.push({ exact, items: group });
+      }
+    }
+    state.groups = groups;
+    renderPhotoResults();
+    renderPhotoSummary();
+    setStatus('photoStatus', groups.length
+      ? `${groups.length}묶음에서 중복·유사 사진을 찾았어요. 남길 사진은 초록색으로 표시했습니다.`
+      : '중복이나 비슷한 사진을 찾지 못했어요.');
+  } catch (error) {
+    setStatus('photoStatus', '분석 중 오류가 생겼어요: ' + error.message, true);
+  } finally {
+    progress.style.display = 'none';
+    renderPhotoSummary();
+  }
+}
+function renderPhotoResults() {
+  $('photoResults').innerHTML = state.groups.map((group, groupIndex) => `
+    <div class="group">
+      <h3>${groupIndex + 1}번 묶음 · ${group.exact ? '완전 중복' : '비슷한 사진'}</h3>
+      <p class="hint">${group.items.length}장 중 1장을 남기는 것으로 표시했어요.</p>
+      <div class="list" style="margin-top:10px">
+        ${group.items.map((item) => `
+          <label class="item">
+            <span class="thumb"><img src="${item.url}" alt="" onerror="this.parentNode.textContent='🖼'"></span>
+            <span>
+              <span class="badge ${item.remove ? 'dup' : ''}">${item.remove ? '중복 후보' : '남길 사진'}</span>
+              <span class="name" style="display:block;margin-top:5px">${escapeHtml(item.file.name)}</span>
+              <span class="meta">${fmtSize(item.file.size)}${item.width ? ` · ${item.width}×${item.height}` : ' · 미리보기 불가'}</span>
+            </span>
+            <input class="check photo-remove" type="checkbox" data-id="${item.id}" ${item.remove ? 'checked' : ''} title="중복 후보로 표시">
+          </label>`).join('')}
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.photo-remove').forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      const item = state.photos.find((photo) => photo.id === Number(checkbox.dataset.id));
+      if (item) item.remove = checkbox.checked;
+      renderPhotoResults();
+      renderPhotoSummary();
+    });
+  });
+}
+$('photoAnalyze').addEventListener('click', analyzePhotos);
+$('photoZip').addEventListener('click', async () => {
+  const keepers = state.photos.filter((item) => !item.remove);
+  const progress = $('photoProgress');
+  progress.style.display = 'block';
+  progress.value = 0;
+  try {
+    const zip = await makeZip(keepers.map((item) => ({ name: item.file.name, file: item.file })), (value) => progress.value = value);
+    downloadBlob(zip, '남길-사진.zip');
+    setStatus('photoStatus', `${keepers.length}장을 ZIP으로 저장했어요. 원본 삭제는 사진 앱에서 직접 해주세요.`);
+  } catch (error) {
+    setStatus('photoStatus', error.message, true);
+  } finally {
+    progress.style.display = 'none';
+  }
+});
+$('photoReport').addEventListener('click', () => {
+  const lines = ['중복 사진 목록', ''];
+  state.groups.forEach((group, index) => {
+    lines.push(`${index + 1}번 묶음 (${group.exact ? '완전 중복' : '비슷한 사진'})`);
+    group.items.forEach((item) => lines.push(`${item.remove ? '[중복 후보]' : '[남길 사진]'} ${item.file.name} (${fmtSize(item.file.size)})`));
+    lines.push('');
+  });
+  downloadBlob(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }), '중복-사진-목록.txt');
+});
+
+renderVideos();
+renderPhotoSummary();
+window.__mobileMediaApp = { state, addVideos, addPhotos, analyzePhotos, makeZip, similarity };
+</script>
+<footer style="text-align:center;padding:18px;font-size:13px"><a href="privacy.html">개인정보 처리방침</a> · 파일은 기기 안에서만 처리되고 업로드되지 않습니다</footer>
+</body>
+</html>
