@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통실 미디어 정리</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+:root{color-scheme:dark;
+--bg:#05070f;--card:rgba(17,24,46,.72);--card-solid:#101830;
+--text:#eef2ff;--muted:#a9b6d3;--line:rgba(103,232,249,.16);--line-strong:rgba(103,232,249,.38);
+--accent:#22d3ee;--accent2:#2dd4bf;--magenta:#e91e9c;--danger:#c2187a;--ok:#0d9488;
+--glow-cyan:0 0 18px rgba(34,211,238,.35);--glow-magenta:0 0 18px rgba(233,30,156,.35);
+--shadow:0 18px 44px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+html{scrollbar-color:#1e3a5f #070b18}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--text);
+background:
+radial-gradient(900px 520px at 12% -8%,rgba(34,211,238,.20),transparent 60%),
+radial-gradient(820px 520px at 92% -4%,rgba(233,30,156,.16),transparent 60%),
+radial-gradient(1100px 700px at 50% 115%,rgba(37,99,235,.16),transparent 62%),
+linear-gradient(165deg,#05070f 0%,#081026 46%,#05070f 100%);
+background-attachment:fixed}
+::selection{background:rgba(34,211,238,.4);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#070b18}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#155e75,#7e1d63);border-radius:8px;border:2px solid #070b18}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#0891b2,#c2187a)}
+header{padding:30px 16px 6px;max-width:1020px;margin:auto}
+h1{margin:0;font-size:30px;letter-spacing:-.5px}
+h1 .grad{background:linear-gradient(92deg,#67e8f9 0%,#22d3ee 34%,#818cf8 68%,#f472b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(34,211,238,.35))}
+header p{color:var(--muted);line-height:1.6;margin:10px 0 4px}
+main{max-width:1020px;margin:auto;padding:0 16px 48px}
+h2{letter-spacing:-.3px}
+.card h2{display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:4px;height:22px;border-radius:4px;background:linear-gradient(180deg,var(--accent),var(--magenta));box-shadow:var(--glow-cyan);flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
+.tab{min-height:56px;border:1px solid var(--line);border-radius:16px;background:rgba(13,20,40,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:16px;font-weight:800;cursor:pointer;transition:border-color .18s,color .18s,box-shadow .18s,transform .18s}
+.tab:hover{color:var(--text);border-color:var(--line-strong)}
+.tab.active{color:#fff;border-color:rgba(103,232,249,.75);
+background:linear-gradient(120deg,rgba(8,145,178,.55),rgba(37,99,235,.45) 55%,rgba(194,24,122,.45));
+box-shadow:var(--glow-cyan),inset 0 1px 0 rgba(255,255,255,.18);text-shadow:0 0 12px rgba(103,232,249,.65)}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;
+box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
+button{min-height:46px;border:1px solid var(--line);border-radius:13px;background:rgba(30,41,72,.55);color:var(--text);padding:0 16px;font-size:15px;font-weight:700;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s,transform .16s}
+button:hover:not(:disabled){border-color:var(--line-strong);box-shadow:0 0 14px rgba(34,211,238,.22)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.primary{background:linear-gradient(120deg,#22d3ee,#2dd4bf);color:#03222b;border-color:rgba(103,232,249,.8);box-shadow:var(--glow-cyan)}
+button.primary:hover:not(:disabled){box-shadow:0 0 26px rgba(34,211,238,.55);border-color:#a5f3fc}
+button.danger{background:linear-gradient(120deg,#c2187a,#e91e9c);color:#fff;border-color:rgba(244,114,182,.75);box-shadow:var(--glow-magenta)}
+button.danger:hover:not(:disabled){box-shadow:0 0 26px rgba(233,30,156,.55);border-color:#f9a8d4}
+button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#drop{border:2px dashed rgba(103,232,249,.35);border-radius:16px;padding:26px;text-align:center;color:var(--muted);margin-top:14px;background:rgba(8,145,178,.05);transition:border-color .18s,color .18s,background .18s,box-shadow .18s}
+#drop.over{border-color:var(--accent);color:#a5f3fc;background:rgba(34,211,238,.12);box-shadow:inset 0 0 30px rgba(34,211,238,.18),var(--glow-cyan)}
+.folder{padding:11px 14px;border:1px solid var(--line);border-radius:13px;margin:6px 0;cursor:pointer;user-select:none;display:flex;justify-content:space-between;gap:10px;background:rgba(13,20,40,.5);transition:border-color .15s,background .15s,box-shadow .15s}
+.folder:hover{border-color:var(--line-strong);background:rgba(21,32,62,.65)}
+.folder.sel{background:linear-gradient(120deg,rgba(8,145,178,.6),rgba(194,24,122,.5));color:#fff;border-color:rgba(103,232,249,.8);box-shadow:var(--glow-cyan)}
+.group{content-visibility:auto;contain-intrinsic-size:auto 220px;border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0;background:rgba(10,16,34,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.group h3{margin:0 0 8px;font-size:16px;color:#c7d2fe}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-top:1px solid rgba(103,232,249,.1);border-radius:12px;transition:background .15s,box-shadow .15s}
+.item:first-of-type{border-top:none}
+.item:hover{background:rgba(34,211,238,.06)}
+.item:has(>input[type=checkbox]:checked){background:rgba(233,30,156,.09);box-shadow:inset 0 0 0 1px rgba(244,114,182,.45),0 0 16px rgba(233,30,156,.14)}
+.item img{width:112px;height:72px;object-fit:cover;border-radius:10px;background:#05070f;flex:none;border:1px solid rgba(103,232,249,.25);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.item .meta{min-width:0;flex:1}.name{font-weight:700;word-break:break-all}.sub{color:var(--muted);font-size:13px;word-break:break-all;line-height:1.5}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;background:linear-gradient(120deg,#0d9488,#2dd4bf);color:#022c26;font-size:12px;font-weight:800;box-shadow:0 0 12px rgba(45,212,191,.4)}
+.badge.dup{background:linear-gradient(120deg,#c2187a,#f472b6);color:#fff;box-shadow:var(--glow-magenta)}
+.updateDot{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:linear-gradient(120deg,#c2187a,#f472b6);color:#fff;font-size:11px;font-weight:800;box-shadow:var(--glow-magenta);vertical-align:2px}
+button.hasUpdate{border-color:rgba(244,114,182,.9);box-shadow:var(--glow-magenta)}
+.badge.src{background:rgba(34,211,238,.14);color:#a5f3fc;border:1px solid rgba(103,232,249,.55);box-shadow:0 0 10px rgba(34,211,238,.25)}
+#sourceChips{display:none;margin-top:14px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:16px;background:rgba(11,17,36,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 20px rgba(34,211,238,.12)}
+#sourceChips .chipsTitle{font-weight:800;color:#a5f3fc;margin-bottom:8px}
+#sourceChips .chipsRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;gap:7px;align-items:center;padding:7px 8px 7px 13px;border-radius:999px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.35),rgba(194,24,122,.28));font-weight:700;font-size:14px;box-shadow:0 0 14px rgba(34,211,238,.22)}
+.chip .chipCount{color:var(--muted);font-size:13px;font-weight:600}
+.chip button{min-height:26px;width:26px;padding:0;border-radius:999px;font-size:13px;line-height:1;background:rgba(7,11,24,.55)}
+.chip button:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}
+#clearSources{min-height:36px;padding:0 13px;font-size:13px}
+progress{width:100%;height:14px;appearance:none;-webkit-appearance:none}
+progress::-webkit-progress-bar{background:rgba(30,41,72,.7);border-radius:999px;border:1px solid var(--line)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);border-radius:999px;box-shadow:var(--glow-cyan)}
+progress::-moz-progress-bar{background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);border-radius:999px}
+.status{white-space:pre-wrap;line-height:1.6;color:var(--muted)}
+input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:rgba(7,11,24,.75);color:var(--text);font-size:15px;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus{border-color:var(--accent);box-shadow:var(--glow-cyan);outline:none}
+input[type=text]::placeholder{color:#7d8cab}
+input[type=range]{accent-color:var(--accent);height:28px;cursor:pointer}
+input[type=checkbox],input[type=radio]{width:21px;height:21px;flex:none;accent-color:#e91e9c;cursor:pointer;vertical-align:-4px}
+label{cursor:pointer}
+.panel{display:none}.panel.active{display:block}
+label.chk{display:flex;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid rgba(103,232,249,.1);border-radius:10px;transition:background .15s}
+label.chk:first-of-type{border-top:none}
+label.chk:hover{background:rgba(34,211,238,.06)}
+label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-shadow:inset 0 0 0 1px rgba(103,232,249,.4)}
+.modalBack{display:none;position:fixed;inset:0;background:rgba(2,4,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;align-items:center;justify-content:center;padding:16px}
+.modalBack.open{display:flex}
+.modal{background:linear-gradient(160deg,rgba(20,29,56,.92),rgba(10,14,30,.94));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--text);border:1px solid var(--line-strong);border-radius:20px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 34px rgba(34,211,238,.14),inset 0 1px 0 rgba(255,255,255,.07)}
+.modal h2{margin:0 0 10px;font-size:20px}
+.modal ul{margin:8px 0;padding-left:20px;line-height:1.65;word-break:break-all;color:#dbe4fb}
+.modal .row{margin-top:16px;justify-content:flex-end}
+.histItem{border-top:1px solid rgba(103,232,249,.12);padding:11px 2px;line-height:1.55}
+.histItem:first-of-type{border-top:none}
+.histItem .when{font-weight:800;color:#a5f3fc}
+.trashItem{border-top:1px solid rgba(103,232,249,.12);padding:11px 2px;line-height:1.55}
+.trashItem:first-of-type{border-top:none}
+.trashItem .row{margin-top:8px;justify-content:flex-start}
+.trashItem button{min-height:38px;padding:0 12px;font-size:13px}
+.toolbar{position:sticky;top:10px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(11,17,36,.78);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--line-strong);border-radius:16px;padding:11px;margin:14px 0;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 22px rgba(34,211,238,.12)}
+.toolbar .selInfo{font-weight:800;margin-left:auto;color:#a5f3fc;text-shadow:0 0 12px rgba(34,211,238,.5)}
+.toolbar .toolbarRow{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=text]{min-width:150px}
+.itemActions{display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none;width:128px}
+.itemActions button{min-height:38px;padding:0 10px;font-size:13px}
+.itemActions .state{font-size:12px;font-weight:800;text-align:center;color:var(--muted)}
+.itemActions .state.on{color:#f9a8d4;text-shadow:0 0 10px rgba(233,30,156,.55)}
+@media(max-width:640px){.item{flex-wrap:wrap}.itemActions{flex-direction:row;width:100%;align-items:center}.itemActions .state{margin-left:auto}h1{font-size:25px}.tab{font-size:14px;min-height:52px}.card{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 <span class="grad">통실 미디어 정리</span></h1>
+<p>동영상 모으기, 중복 사진 정리, 중복 동영상 삭제를 한 앱에서 해요. 파일은 PC 안에서만 처리되고 업로드되지 않습니다. Chrome 또는 Edge에서 사용하세요.</p>
+</header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="mover">🎬 동영상 모으기</button>
+<button class="tab" data-tab="photo">🖼 중복 사진 정리</button>
+<button class="tab" data-tab="video">🎞 중복 동영상 삭제</button>
+</nav>
+
+<section class="card">
+<div class="row">
+<button id="pickParent" class="primary">📂 상위 폴더에서 골라 열기</button>
+<button id="addFolder" class="primary">➕ 폴더 추가</button>
+<button id="pickFolder">폴더 하나 열기</button>
+<button id="pickFiles">파일 열기</button>
+<button id="historyBtn">🕘 검사 기록</button>
+<button id="trashBtn">🗑 휴지통</button>
+<button id="updateBtn">⬆ 업그레이드 확인</button>
+</div>
+<p style="color:var(--muted)" id="pickerHint"><b>폴더 추가</b>를 누를 때마다 다른 위치의 폴더를 골라 현재 탭 목록에 누적할 수 있어요. 예를 들어 D:\사진과 E:\백업을 합쳐서 중복을 검사해요. 상위 폴더에서는 하위 폴더를 클릭 선택, <b>Shift+클릭</b> 범위 선택, Ctrl+클릭 토글, 더블클릭으로 안으로 들어가요.</p>
+<div id="sourceChips"></div>
+<div id="drop">여기에 폴더나 파일을 끌어다 놓아도 돼요</div>
+<div id="folderTools" class="row" style="margin-top:12px;display:none">
+<button id="backBtn">⬅ 뒤로</button><button id="selAll">전체 선택</button><button id="selNone">선택 해제</button>
+<button id="analyzeSel" class="primary">선택한 폴더 추가해서 시작</button>
+</div>
+<div id="folderList"></div>
+<div class="row"><progress id="prog" value="0" max="100" style="display:none;flex:1"></progress><button id="cancelBtn" style="display:none">분석 취소</button></div>
+<p class="status" id="status"></p>
+</section>
+
+<section class="card panel active" id="panel-mover">
+<h2 style="margin-top:0">동영상 모으기</h2>
+<p class="status" id="moverSummary">폴더를 고르면 동영상 목록이 나와요.</p>
+<div class="toolbar" id="moverToolbar">
+<button id="moverAll">전체 선택</button><button id="moverNone">선택 해제</button><button id="moverClear">목록 비우기</button>
+<div class="toolbarRow">
+<button id="pickDest">목적 폴더 고르기</button>
+<span id="destName" class="sub">아직 안 골랐어요</span>
+<input type="text" id="destSub" value="모은 동영상" aria-label="하위 폴더 이름">
+<button id="moveBtn" class="primary" disabled>선택한 동영상 이동</button>
+</div>
+</div>
+<p class="status">복사가 끝난 뒤에만 원본을 지워요. 목적지에 같은 이름·같은 크기 파일이 있으면 내용(부분 해시)까지 같은지 확인한 뒤에만 복사를 생략해요. 내용이 다르면 이름(1)로 복사해요.</p>
+<p class="status" id="moveResult"></p>
+<div id="moverList"></div>
+</section>
+
+<section class="card panel" id="panel-photo">
+<h2 style="margin-top:0">중복 사진 정리</h2>
+<div class="row"><label><input type="checkbox" id="simCheck" checked> 비슷한 사진도 찾기</label>
+<label>기준 <b id="simVal">90%</b></label>
+<input type="range" id="simRange" min="75" max="98" value="90" style="flex:1;min-width:160px"></div>
+<p class="status">끄면 완전 중복만 빠르게 찾아요. 한 번 분석한 사진은 캐시를 써서 다음부터 빨라져요.</p>
+<p class="status" id="photoSummary">폴더를 고르면 분석해요.</p>
+<div class="toolbar" id="photoToolbar">
+<button id="photoSelectAll">전체 선택</button>
+<button id="photoSelectNone">전체 해제</button>
+<button id="photoToolbarDelete" class="danger" disabled>선택 삭제</button>
+<label><input type="checkbox" id="photoExactOnly"> 완전 중복만 보기</label>
+<span class="selInfo" id="photoSelInfo">체크 0장 · 0B</span>
+<div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="photoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="photoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label></div>
+<div class="toolbarRow"><input type="text" id="photoConfirm" placeholder="삭제하려면 '삭제' 입력"><button id="photoDelete" class="danger" disabled>선택한 중복 사진 삭제</button><button id="photoCsv" disabled>목록 CSV 저장</button></div>
+</div>
+<p class="status">브라우저 앱은 Windows 실제 휴지통으로 보낼 수 없어서, 휴지통 보관은 각 파일이 있던 폴더 안 '_휴지통_날짜시간' 폴더에 보관해요. 격리도 같은 방식의 '_격리_날짜시간' 폴더예요. 예: 사진/_휴지통_20261219-2300/파일명. manifest.json에 원본 경로가 기록돼서 되돌리기 쉬워요. 완전히 지우려면 그 폴더를 탐색기에서 지우세요.</p>
+<div id="photoGroups"></div>
+</section>
+
+<section class="card panel" id="panel-video">
+<h2 style="margin-top:0">중복 동영상 삭제</h2>
+<p class="status" id="videoSummary">폴더를 고르면 분석해요.</p>
+<div class="toolbar" id="videoToolbar">
+<button id="videoSelectAll">전체 선택</button>
+<button id="videoSelectNone">전체 해제</button>
+<button id="videoToolbarDelete" class="danger" disabled>선택 삭제</button>
+<label><input type="checkbox" id="videoExactOnly"> 완전 중복만 보기</label>
+<span class="selInfo" id="videoSelInfo">체크 0개 · 0B</span>
+<div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="videoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="videoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label></div>
+<div class="toolbarRow"><input type="text" id="videoConfirm" placeholder="삭제하려면 '삭제' 입력"><button id="videoDelete" class="danger" disabled>선택한 중복 동영상 삭제</button><button id="videoCsv" disabled>목록 CSV 저장</button></div>
+</div>
+<p class="status">브라우저 앱은 Windows 실제 휴지통으로 보낼 수 없어서, 휴지통 보관은 각 파일이 있던 폴더 안 '_휴지통_날짜시간' 폴더에 보관해요. 격리도 같은 방식의 '_격리_날짜시간' 폴더예요. 예: 사진/_휴지통_20261219-2300/파일명. manifest.json에 원본 경로가 기록돼서 되돌리기 쉬워요. 완전히 지우려면 그 폴더를 탐색기에서 지우세요.</p>
+<div id="videoGroups"></div>
+<p class="status">완전 중복은 파일 내용(SHA-256)이 똑같은 경우만 자동 체크해요. 비슷한 동영상은 직접 확인하세요.</p>
+</section>
+</main>
+<div class="modalBack" id="confirmBack" role="dialog" aria-modal="true">
+<div class="modal">
+<h2 id="confirmTitle">확인</h2>
+<div id="confirmBody"></div>
+<div class="row"><button id="confirmCancel">취소</button><button id="confirmOk" class="danger">최종 확인</button></div>
+</div></div>
+<div class="modalBack" id="historyBack" role="dialog" aria-modal="true">
+<div class="modal">
+<h2>🕘 검사 기록</h2>
+<p class="status">분석·이동·삭제·격리 실행 기록이에요. 이 PC의 브라우저에만 저장됩니다.</p>
+<div id="historyList"></div>
+<div class="row"><button id="historyClear" class="danger">기록 지우기</button><button id="historyClose" class="primary">닫기</button></div>
+</div></div>
+<div class="modalBack" id="trashBack" role="dialog" aria-modal="true">
+<div class="modal">
+<h2>🗑 휴지통</h2>
+<p class="status">격리·휴지통 보관한 파일을 여기서 복원하거나 영구 삭제할 수 있어요.</p>
+<p class="status">이전 버전에서 만든 격리 폴더는 기록이 없어 이 목록에 뜨지 않아요. 그 파일은 탐색기에서 직접 확인하세요.</p>
+<p class="status" id="trashStatus"></p>
+<div id="trashList"></div>
+<div class="row"><button id="trashEmpty" class="danger">휴지통 비우기</button><button id="trashClose" class="primary">닫기</button></div>
+</div></div>
+<div class="modalBack" id="updateBack" role="dialog" aria-modal="true">
+<div class="modal">
+<h2>⬆ 업그레이드</h2>
+<div id="updateBody"></div>
+<p class="status" id="updateStatus"></p>
+<div class="row"><button id="updateClose">닫기</button><button id="updateReload" class="primary" style="display:none">지금 새로고침</button><button id="updateApply" class="primary" style="display:none">업그레이드</button></div>
+</div></div>
+<input type="file" id="fileInput" multiple hidden>
+<script>
+const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
+const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
+const $=id=>document.getElementById(id);
+const APP_VERSION='2026.12.19.1';
+const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
+let activeTab='mover';
+const state={
+  mover:{entries:[],destHandle:null,sources:[]},
+  photo:{entries:[],groups:[],sources:[]},
+  video:{entries:[],groups:[],sources:[]}
+};
+let sourceSeq=0;
+let navStack=[],currentDir=null,folderRows=[],lastClick=-1;
+
+function ext(name){return name.split('.').pop().toLowerCase()}
+function isVideo(n){return VIDEO_EXT.has(ext(n))}
+function isPhoto(n){return PHOTO_EXT.has(ext(n))}
+function kindOf(tab){return tab==='photo'?'photo':'video'}
+function matchKind(name,tab){return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
+function fmtSize(n){if(n<1024)return n+'B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+u[i]}
+function fmtDur(s){if(!isFinite(s))return '?';s=Math.round(s);const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setStatus(t){$('status').textContent=t}
+function setProg(done,total){const p=$('prog');if(!total){p.style.display='none';return}p.style.display='block';p.max=total;p.value=done}
+let analysisSeq=0;
+function beginAnalysis(){const seq=++analysisSeq;$('cancelBtn').style.display='inline-block';return seq}
+function endAnalysis(seq){if(seq===analysisSeq)$('cancelBtn').style.display='none';setProg(0,0)}
+function cancelled(seq){return seq!==analysisSeq}
+async function mapLimit(items,limit,fn){
+  let i=0,done=0;const out=new Array(items.length);
+  async function worker(){while(i<items.length){const idx=i++;out[idx]=await fn(items[idx],idx);done++;setProg(done,items.length)}}
+  await Promise.all(Array.from({length:Math.min(limit,items.length||1)},worker));
+  return out;
+}
+/* IndexedDB cache: path+size+mtime -> {hash,partial,dhash,width,height,thumb} */
+let idbPromise=null;
+function idb(){if(!idbPromise){idbPromise=new Promise(res=>{
+  try{const req=indexedDB.open('tongsil-media-cache',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('files');
+    req.onsuccess=()=>res(req.result);req.onerror=()=>res(null);
+  }catch(e){res(null)}
+})}return idbPromise}
+function cacheKey(e){return e.path+'|'+e.file.size+'|'+e.file.lastModified}
+async function cacheGetMany(entries){
+  const db=await idb();if(!db)return new Map();
+  return new Promise(res=>{const out=new Map();try{
+    const tx=db.transaction('files','readonly');const store=tx.objectStore('files');
+    let left=entries.length;if(!left)return res(out);
+    for(const e of entries){const r=store.get(cacheKey(e));
+      r.onsuccess=()=>{if(r.result)out.set(e,r.result);if(--left===0)res(out)};
+      r.onerror=()=>{if(--left===0)res(out)}}
+  }catch(err){res(out)}});
+}
+async function cachePutMany(pairs){
+  const db=await idb();if(!db||!pairs.length)return;
+  try{const tx=db.transaction('files','readwrite');const store=tx.objectStore('files');
+    for(const[e,v]of pairs)store.put(v,cacheKey(e));
+  }catch(err){}
+}
+async function clearCache(){const db=await idb();if(!db)return;
+  return new Promise(res=>{try{const tx=db.transaction('files','readwrite');tx.objectStore('files').clear();tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}})}
+async function partialHash(file){
+  const CH=65536,size=file.size;
+  const parts=[];
+  const starts=size<=CH*3?[0]:[0,Math.floor(size/2)-CH/2,size-CH];
+  for(const st of starts)parts.push(new Uint8Array(await file.slice(st,Math.min(size,st+CH)).arrayBuffer()));
+  const total=parts.reduce((n,a)=>n+a.length,0)+8;
+  const buf=new Uint8Array(total);const dv=new DataView(buf.buffer);
+  dv.setUint32(0,size>>>0);dv.setUint32(4,Math.floor(size/4294967296));
+  let off=8;for(const a of parts){buf.set(a,off);off+=a.length}
+  if(crypto&&crypto.subtle){const d=await crypto.subtle.digest('SHA-256',buf);
+    return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+  const sha=new Sha256();sha.update(buf);return sha.hex();
+}
+async function imageDims(file){
+  try{const buf=new Uint8Array(await file.slice(0,262144).arrayBuffer());
+    const dv=new DataView(buf.buffer);
+    if(buf[0]===0x89&&buf[1]===0x50)return{width:dv.getUint32(16),height:dv.getUint32(20)}; // PNG
+    if(buf[0]===0x47&&buf[1]===0x49)return{width:dv.getUint16(6,true),height:dv.getUint16(8,true)}; // GIF
+    if(buf[0]===0x42&&buf[1]===0x4D)return{width:Math.abs(dv.getInt32(18,true)),height:Math.abs(dv.getInt32(22,true))}; // BMP
+    if(buf[0]===0xFF&&buf[1]===0xD8){let i=2; // JPEG SOF
+      while(i+9<buf.length){if(buf[i]!==0xFF){i++;continue}
+        const marker=buf[i+1];
+        if(marker>=0xC0&&marker<=0xCF&&marker!==0xC4&&marker!==0xC8&&marker!==0xCC)
+          return{height:dv.getUint16(i+5),width:dv.getUint16(i+7)};
+        i+=2+dv.getUint16(i+2)}}
+  }catch(e){}
+  return null;
+}
+
+/* incremental SHA-256 (streaming, low memory for large videos) */
+function Sha256(){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+let buf=new Uint8Array(0),len=0;const w=new Int32Array(64);
+const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+function block(b,off){for(let i=0;i<16;i++)w[i]=(b[off+i*4]<<24)|(b[off+i*4+1]<<16)|(b[off+i*4+2]<<8)|b[off+i*4+3];
+for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+let[a,bb,c,d,e,f,g,hh]=h;
+for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+h=[(h[0]+a)|0,(h[1]+bb)|0,(h[2]+c)|0,(h[3]+d)|0,(h[4]+e)|0,(h[5]+f)|0,(h[6]+g)|0,(h[7]+hh)|0]}
+this.update=function(chunk){len+=chunk.length;const data=new Uint8Array(buf.length+chunk.length);data.set(buf);data.set(chunk,buf.length);let off=0;while(off+64<=data.length){block(data,off);off+=64}buf=data.slice(off)};
+this.hex=function(){const bitLen=len*8;const padLen=(buf.length<56?56:120)-buf.length;const tail=new Uint8Array(buf.length+padLen+8);tail.set(buf);tail[buf.length]=0x80;const dv=new DataView(tail.buffer);dv.setUint32(tail.length-4,bitLen>>>0);dv.setUint32(tail.length-8,Math.floor(bitLen/4294967296));for(let off=0;off<tail.length;off+=64)block(tail,off);return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')};
+}
+async function hashFile(file,onProgress){
+  if(crypto&&crypto.subtle&&file.size<=67108864){
+    const d=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+    if(onProgress)onProgress(1);
+    return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  const sha=new Sha256();let done=0;
+  if(file.stream){const reader=file.stream().getReader();while(true){const{done:d,value}=await reader.read();if(d)break;sha.update(value);done+=value.length;if(onProgress)onProgress(done/file.size)}}
+  else sha.update(new Uint8Array(await file.arrayBuffer()));
+  return sha.hex();
+}
+
+/* ---------- folder collection ---------- */
+async function collectFromDir(dirHandle,basePath,out,tab,depth){
+  depth=depth||0;if(depth>14)return;
+  try{for await(const handle of dirHandle.values()){
+    const path=basePath?basePath+'/'+handle.name:handle.name;
+    if(handle.kind==='file'&&matchKind(handle.name,tab)){
+      try{out.push({file:await handle.getFile(),path,parentHandle:dirHandle,name:handle.name})}catch(e){}
+    }else if(handle.kind==='directory'&&!handle.name.startsWith('_격리_')&&!handle.name.startsWith('_휴지통_'))await collectFromDir(handle,path,out,tab,depth+1);
+  }}catch(e){}
+}
+async function countKind(dirHandle,tab,depth){
+  depth=depth||0;if(depth>14)return 0;let n=0;
+  try{for await(const h of dirHandle.values()){
+    if(h.kind==='file'&&matchKind(h.name,tab))n++;
+    else if(h.kind==='directory'&&!h.name.startsWith('_격리_')&&!h.name.startsWith('_휴지통_'))n+=await countKind(h,tab,depth+1);
+  }}catch(e){}
+  return n;
+}
+async function showFolderList(dirHandle){
+  currentDir=dirHandle;folderRows=[];lastClick=-1;
+  $('folderTools').style.display='flex';
+  $('folderList').innerHTML='<p class="status">폴더 목록 읽는 중...</p>';
+  const dirs=[];let direct=0;
+  try{for await(const h of dirHandle.values()){
+    if(h.kind==='directory')dirs.push(h);
+    else if(h.kind==='file'&&matchKind(h.name,activeTab))direct++;
+  }}catch(e){}
+  dirs.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const label=kindOf(activeTab)==='photo'?'사진':'동영상';
+  folderRows=[{handle:dirHandle,name:'이 폴더의 '+label,directOnly:true,count:direct,sel:direct>0}];
+  for(const h of dirs)folderRows.push({handle:h,name:h.name,count:await countKind(h,activeTab),sel:false});
+  renderFolderList();
+}
+function renderFolderList(){
+  const el=$('folderList');el.innerHTML='';
+  const label=kindOf(activeTab)==='photo'?'사진':'동영상';
+  folderRows.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='folder'+(r.sel?' sel':'');
+    d.innerHTML='<span>'+(r.directOnly?'🎬 ':'📁 ')+escapeHtml(r.name)+'</span><span>'+label+' '+r.count+'개</span>';
+    d.onclick=ev=>{
+      if(ev.shiftKey&&lastClick>=0){const[a,b]=[Math.min(lastClick,i),Math.max(lastClick,i)];for(let j=a;j<=b;j++)folderRows[j].sel=true}
+      else if(ev.ctrlKey||ev.metaKey)r.sel=!r.sel;
+      else{folderRows.forEach(x=>x.sel=false);r.sel=true}
+      lastClick=i;renderFolderList();
+    };
+    d.ondblclick=async()=>{if(!r.directOnly){navStack.push(currentDir);await showFolderList(r.handle)}};
+    el.appendChild(d);
+  });
+}
+async function requestReadWrite(handles){
+  for(const h of [...new Set(handles.filter(Boolean))]){
+    try{if(h.requestPermission){const r=await h.requestPermission({mode:'readwrite'});if(r!=='granted')return false}}catch(e){}
+  }
+  return true;
+}
+
+/* ---------- 검사 기록 ---------- */
+const HISTORY_KEY='tongsil-media-history';
+function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch(e){return[]}}
+function addHistory(entry){
+  try{const list=loadHistory();list.unshift({time:new Date().toISOString(),...entry});
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(list.slice(0,100)))}catch(e){}
+}
+function foldersOf(entries){
+  const names=new Set();
+  for(const e of entries){if(e.sourceLabel){names.add(e.sourceLabel);continue}
+    const seg=String(e.path||e.name).split('/');
+    names.add(seg.length>1?seg[0]:(currentDir?currentDir.name:'파일 선택'))}
+  return[...names];
+}
+const TAB_LABEL={mover:'동영상 모으기',photo:'중복 사진 정리',video:'중복 동영상 삭제'};
+/* ---------- 여러 폴더 누적 (출처 단위) ---------- */
+function entryKey(e){return (e.sourceId||'')+'|'+(e.relPath||e.path)+'|'+e.file.size+'|'+e.file.lastModified}
+function uniqueSourceLabel(tab,base){
+  const labels=new Set(state[tab].sources.map(x=>x.label));
+  if(!labels.has(base))return base;
+  let i=2;while(labels.has(base+' ('+i+')'))i++;
+  return base+' ('+i+')';
+}
+async function findSource(tab,handle,kind){
+  if(handle&&handle.isSameEntry){
+    for(const src of state[tab].sources){
+      if(!src.handle)continue;
+      try{if(await src.handle.isSameEntry(handle))return src}catch(e){}
+    }
+  }
+  if(kind==='files')return state[tab].sources.find(x=>x.kind==='files')||null;
+  return null;
+}
+function pruneSources(tab){
+  const alive=new Set(state[tab].entries.filter(e=>!e.deleted&&!e.moved).map(e=>e.sourceId));
+  state[tab].sources=state[tab].sources.filter(src=>alive.has(src.id));
+}
+function renderChips(){
+  const tab=activeTab,box=$('sourceChips');if(!box)return;
+  pruneSources(tab);
+  const sources=state[tab].sources;
+  if(!sources.length){box.style.display='none';box.innerHTML='';return}
+  const unit=tab==='photo'?'장':'개';
+  const total=state[tab].entries.filter(e=>!e.deleted&&!e.moved).length;
+  box.style.display='block';box.innerHTML='';
+  const title=document.createElement('div');title.className='chipsTitle';
+  title.textContent='📁 '+TAB_LABEL[tab]+'에 추가한 폴더 '+sources.length+'곳 · 전체 '+total+unit+' (합쳐서 검사해요)';
+  const row=document.createElement('div');row.className='chipsRow';
+  for(const src of sources){
+    const n=state[tab].entries.filter(e=>e.sourceId===src.id&&!e.deleted&&!e.moved).length;
+    const chip=document.createElement('span');chip.className='chip';chip.dataset.sourceId=src.id;
+    const label=document.createElement('span');label.textContent=(src.kind==='files'?'🗂 ':'📁 ')+src.label;
+    const count=document.createElement('span');count.className='chipCount';count.textContent=n+unit;
+    const x=document.createElement('button');x.type='button';x.textContent='✕';x.title=src.label+' 제거';
+    x.setAttribute('aria-label',src.label+' 제거');
+    x.onclick=()=>removeSource(tab,src.id);
+    chip.append(label,count,x);row.appendChild(chip);
+  }
+  const clear=document.createElement('button');clear.id='clearSources';clear.type='button';clear.textContent='전부 비우기';
+  clear.onclick=()=>clearSources(tab);
+  row.appendChild(clear);
+  box.append(title,row);
+}
+async function refreshTab(tab){
+  renderChips();
+  if(tab==='mover'){renderMover();renderChips();return}
+  if(!state[tab].entries.length){
+    state[tab].groups=[];renderDup(tab);renderChips();return;
+  }
+  if(tab==='photo')await analyzePhotos(state[tab].entries);
+  else await analyzeVideos(state[tab].entries);
+  renderChips();
+}
+/* entries를 출처(폴더) 단위로 누적 추가. 같은 폴더 재추가는 isSameEntry로 알아보고 중복 항목은 쌓지 않는다. */
+async function addSourceEntries(tab,list,opts){
+  opts=opts||{};
+  const kind=opts.kind||(opts.handle?'folder':'files');
+  let src=await findSource(tab,opts.handle,kind);
+  if(!src){
+    src={id:'src'+(++sourceSeq),label:uniqueSourceLabel(tab,opts.label||'선택한 파일'),
+      handle:opts.handle||null,kind};
+    state[tab].sources.push(src);
+  }
+  const rootName=opts.rootName||null;
+  const seen=new Set(state[tab].entries.map(entryKey));
+  let added=0;
+  for(const e of list){
+    let rel=e.relPath||e.path||e.name;
+    if(rootName&&rel.startsWith(rootName+'/'))rel=rel.slice(rootName.length+1);
+    e.relPath=rel;e.sourceId=src.id;e.sourceLabel=src.label;
+    e.path=src.label+'/'+rel;
+    const k=entryKey(e);
+    if(seen.has(k))continue;
+    seen.add(k);
+    if(tab==='mover'&&e.checked===undefined)e.checked=true;
+    state[tab].entries.push(e);added++;
+  }
+  if(!opts.defer)await refreshTab(tab);else renderChips();
+  return{source:src,added,total:state[tab].entries.length};
+}
+async function addFolderEntries(tab,dirHandle,opts){
+  const out=[];await collectFromDir(dirHandle,dirHandle.name,out,tab);
+  return addSourceEntries(tab,out,Object.assign({label:dirHandle.name,handle:dirHandle,rootName:dirHandle.name},opts||{}));
+}
+async function removeSource(tab,sourceId){
+  const src=state[tab].sources.find(x=>x.id===sourceId);
+  state[tab].entries=state[tab].entries.filter(e=>e.sourceId!==sourceId);
+  state[tab].sources=state[tab].sources.filter(x=>x.id!==sourceId);
+  await refreshTab(tab);
+  if(src)setStatus(src.label+' 폴더를 목록에서 뺐어요. 남은 '+state[tab].entries.length+'개를 다시 검사했어요.');
+}
+async function clearSources(tab){
+  state[tab].entries=[];state[tab].sources=[];
+  if(state[tab].groups)state[tab].groups=[];
+  await refreshTab(tab);
+  setStatus('추가한 폴더를 전부 비웠어요.');
+}
+function renderHistory(){
+  const list=loadHistory();const el=$('historyList');
+  if(!list.length){el.innerHTML='<p class="status">아직 기록이 없어요.</p>';return}
+  el.innerHTML=list.map(h=>{
+    const when=new Date(h.time).toLocaleString('ko-KR');
+    const parts=[];
+    if(h.folders&&h.folders.length)parts.push('폴더: '+h.folders.join(', '));
+    if(h.fileCount!==undefined)parts.push('파일 '+h.fileCount+'개');
+    if(h.groups!==undefined)parts.push('중복 '+h.groups+'묶음');
+    if(h.count!==undefined)parts.push(h.action+' '+h.count+'개'+(h.size?' ('+fmtSize(h.size)+')':''));
+    if(h.note)parts.push(h.note);
+    return '<div class="histItem"><span class="when">'+escapeHtml(when)+'</span> · '+escapeHtml(h.tab||'')+' · '+escapeHtml(h.action||'')+
+      '<div class="sub">'+escapeHtml(parts.join(' · '))+'</div></div>';
+  }).join('');
+}
+$('historyBtn').onclick=()=>{renderHistory();$('historyBack').classList.add('open')};
+$('historyClose').onclick=()=>$('historyBack').classList.remove('open');
+$('historyClear').onclick=()=>{try{localStorage.removeItem(HISTORY_KEY)}catch(e){}renderHistory()};
+
+/* ---------- 앱 휴지통 (IndexedDB에 폴더 핸들까지 저장) ---------- */
+let trashDbPromise=null;
+function trashDb(){if(!trashDbPromise){trashDbPromise=new Promise(res=>{
+  try{const req=indexedDB.open('tongsil-media-trash',1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('items'))
+      req.result.createObjectStore('items',{keyPath:'id',autoIncrement:true})};
+    req.onsuccess=()=>res(req.result);req.onerror=()=>res(null);
+  }catch(e){res(null)}
+})}return trashDbPromise}
+async function trashAdd(records){
+  const db=await trashDb();if(!db||!records.length)return false;
+  return new Promise(res=>{try{
+    const tx=db.transaction('items','readwrite');const store=tx.objectStore('items');
+    for(const r of records)store.add(r);
+    tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);
+  }catch(e){res(false)}});
+}
+async function trashList(){
+  const db=await trashDb();if(!db)return[];
+  return new Promise(res=>{try{
+    const r=db.transaction('items','readonly').objectStore('items').getAll();
+    r.onsuccess=()=>res((r.result||[]).sort((a,b)=>String(b.time).localeCompare(String(a.time))));
+    r.onerror=()=>res([]);
+  }catch(e){res([])}});
+}
+async function trashDeleteRecord(id){
+  const db=await trashDb();if(!db)return false;
+  return new Promise(res=>{try{
+    const tx=db.transaction('items','readwrite');tx.objectStore('items').delete(id);
+    tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);
+  }catch(e){res(false)}});
+}
+async function ensureReadWrite(handle){
+  if(!handle)return false;
+  try{
+    if(handle.queryPermission){
+      const q=await handle.queryPermission({mode:'readwrite'});
+      if(q==='granted')return true;
+    }
+    if(handle.requestPermission){
+      return (await handle.requestPermission({mode:'readwrite'}))==='granted';
+    }
+    return true;
+  }catch(e){return false}
+}
+async function uniqueName(dir,name){
+  const dot=name.lastIndexOf('.');const base=dot>0?name.slice(0,dot):name;const extPart=dot>0?name.slice(dot):'';
+  let candidate=name,i=1;
+  while(true){
+    try{await dir.getFileHandle(candidate)}catch(e){return candidate}
+    candidate=base+' ('+i+')'+extPart;i++;
+  }
+}
+function setTrashStatus(t){$('trashStatus').textContent=t||''}
+async function renderTrash(){
+  const list=await trashList();const el=$('trashList');el.innerHTML='';
+  $('trashEmpty').disabled=!list.length;
+  if(!list.length){el.innerHTML='<p class="status">휴지통이 비어 있어요.</p>';return list}
+  for(const rec of list){
+    const item=document.createElement('div');item.className='trashItem';
+    const when=new Date(rec.time).toLocaleString('ko-KR');
+    item.innerHTML='<div class="name">'+escapeHtml(rec.originalName||rec.storedName)+'</div>'+
+      '<div class="sub">원본: '+escapeHtml(rec.originalPath||'')+'</div>'+
+      '<div class="sub">'+fmtSize(rec.size||0)+' · '+escapeHtml(when)+' · '+escapeHtml(rec.mode||'')+
+      ' · '+escapeHtml(rec.tab||'')+' · 보관 폴더: '+escapeHtml(rec.qFolder||'')+'</div>';
+    const row=document.createElement('div');row.className='row';
+    const restoreBtn=document.createElement('button');restoreBtn.type='button';restoreBtn.className='primary trashRestoreBtn';
+    restoreBtn.textContent='복원';restoreBtn.onclick=()=>restoreTrashItem(rec.id);
+    const purgeBtn=document.createElement('button');purgeBtn.type='button';purgeBtn.className='danger trashPurgeBtn';
+    purgeBtn.textContent='영구 삭제';purgeBtn.onclick=()=>purgeTrashItem(rec.id);
+    row.append(restoreBtn,purgeBtn);item.appendChild(row);el.appendChild(item);
+  }
+  return list;
+}
+async function openTrash(){setTrashStatus('');await renderTrash();$('trashBack').classList.add('open')}
+async function restoreTrashItem(id){
+  const rec=(await trashList()).find(r=>r.id===id);
+  if(!rec){setTrashStatus('기록을 찾을 수 없어요.');await renderTrash();return{ok:false}}
+  try{
+    if(!await ensureReadWrite(rec.qDir)||!await ensureReadWrite(rec.parentHandle))
+      throw new Error('폴더 권한이 거부됐어요.');
+    const storedFile=await (await rec.qDir.getFileHandle(rec.storedName)).getFile();
+    const targetName=await uniqueName(rec.parentHandle,rec.originalName||rec.storedName);
+    const fh=await rec.parentHandle.getFileHandle(targetName,{create:true});
+    const writable=await fh.createWritable();await writable.write(storedFile);await writable.close();
+    const check=await (await rec.parentHandle.getFileHandle(targetName)).getFile();
+    if(check.size!==storedFile.size)throw new Error('복원 복사 크기 불일치');
+    await rec.qDir.removeEntry(rec.storedName);
+    await trashDeleteRecord(id);
+    setTrashStatus('복원했어요: '+targetName);
+    setStatus('휴지통에서 복원했어요: '+targetName);
+    await renderTrash();
+    return{ok:true,name:targetName};
+  }catch(err){
+    setTrashStatus('복원 실패: '+(rec.originalName||rec.storedName)+' - '+err.message+' (기록은 그대로 뒀어요)');
+    await renderTrash();
+    return{ok:false,error:err.message};
+  }
+}
+async function purgeTrashItem(id){
+  const rec=(await trashList()).find(r=>r.id===id);
+  if(!rec){setTrashStatus('기록을 찾을 수 없어요.');await renderTrash();return{ok:false}}
+  try{
+    if(!await ensureReadWrite(rec.qDir))throw new Error('폴더 권한이 거부됐어요.');
+    await rec.qDir.removeEntry(rec.storedName);
+    await trashDeleteRecord(id);
+    setTrashStatus('영구 삭제했어요: '+(rec.originalName||rec.storedName));
+    await renderTrash();
+    return{ok:true};
+  }catch(err){
+    setTrashStatus('영구 삭제 실패: '+(rec.originalName||rec.storedName)+' - '+err.message+' (기록은 그대로 뒀어요)');
+    await renderTrash();
+    return{ok:false,error:err.message};
+  }
+}
+async function emptyTrash(){
+  const list=await trashList();if(!list.length)return{ok:0,failed:0};
+  const totalSize=list.reduce((n,r)=>n+(r.size||0),0);
+  const confirmed=await showConfirm('휴지통 비우기 확인',
+    '<p><b>'+list.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 영구 삭제합니다. 되돌릴 수 없어요.</p>',
+    '전부 영구 삭제');
+  if(!confirmed){setTrashStatus('취소했어요. 아무것도 지우지 않았어요.');return{ok:0,failed:0,cancelled:true}}
+  let ok=0,failed=0;const failures=[];
+  for(const rec of list){
+    try{
+      if(!await ensureReadWrite(rec.qDir))throw new Error('폴더 권한이 거부됐어요.');
+      await rec.qDir.removeEntry(rec.storedName);
+      await trashDeleteRecord(rec.id);ok++;
+    }catch(err){failed++;failures.push((rec.originalName||rec.storedName)+': '+err.message)}
+  }
+  setTrashStatus('휴지통 비우기 완료: '+ok+'개 영구 삭제'+(failed?' · 실패 '+failed+'개\n'+failures.join('\n'):''));
+  await renderTrash();
+  return{ok,failed};
+}
+$('trashBtn').onclick=()=>openTrash();
+$('trashClose').onclick=()=>$('trashBack').classList.remove('open');
+$('trashEmpty').onclick=()=>emptyTrash();
+
+/* ---------- 최종 확인 모달 ---------- */
+let confirmResolve=null;
+function showConfirm(title,bodyHtml,okText){
+  $('confirmTitle').textContent=title;
+  $('confirmBody').innerHTML=bodyHtml;
+  $('confirmOk').textContent=okText||'최종 확인';
+  $('confirmBack').classList.add('open');
+  return new Promise(res=>{confirmResolve=res});
+}
+function closeConfirm(v){$('confirmBack').classList.remove('open');if(confirmResolve){confirmResolve(v);confirmResolve=null}}
+$('confirmOk').onclick=()=>closeConfirm(true);
+$('confirmCancel').onclick=()=>closeConfirm(false);
+function pathListHtml(entries){
+  const shown=entries.slice(0,10).map(e=>'<li>'+escapeHtml(e.path)+' ('+fmtSize(e.file.size)+')</li>').join('');
+  const more=entries.length>10?'<li>외 '+(entries.length-10)+'개</li>':'';
+  return '<ul>'+shown+more+'</ul>';
+}
+
+/* ---------- 동영상 모으기 ---------- */
+function setMoverEntries(list,append){
+  if(!append){state.mover.entries=[];state.mover.sources=[]}
+  let src=state.mover.sources.find(x=>x.kind==='manual');
+  if(!src&&list.length){
+    src={id:'src'+(++sourceSeq),label:uniqueSourceLabel('mover','선택한 동영상'),handle:null,kind:'manual'};
+    state.mover.sources.push(src);
+  }
+  const seen=new Set(state.mover.entries.map(entryKey));
+  const fresh=[];
+  for(const e of list){
+    if(!e.sourceId&&src){e.sourceId=src.id;e.sourceLabel=src.label;e.relPath=e.relPath||e.path}
+    const k=entryKey(e);
+    if(seen.has(k))continue;
+    seen.add(k);fresh.push(e);
+  }
+  fresh.forEach(e=>{if(e.checked===undefined)e.checked=true});
+  state.mover.entries=state.mover.entries.concat(fresh);
+  renderMover();renderChips();
+}
+function renderMover(){
+  const list=state.mover.entries;
+  const sel=list.filter(e=>e.checked);
+  $('moverSummary').textContent=list.length?('동영상 '+list.length+'개 · 선택 '+sel.length+'개 · '+fmtSize(sel.reduce((n,e)=>n+e.file.size,0))):'폴더를 고르면 동영상 목록이 나와요.';
+  const el=$('moverList');el.innerHTML='';
+  for(const e of list){
+    const row=document.createElement('label');row.className='chk';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
+    cb.onchange=()=>{e.checked=cb.checked;renderMover()};
+    const meta=document.createElement('div');meta.className='meta';meta.style.flex='1';meta.style.minWidth='0';
+    meta.innerHTML='<div class="name">'+escapeHtml(e.name)+(e.sourceLabel?' <span class="badge src">📁 '+escapeHtml(e.sourceLabel)+'</span>':'')+'</div><div class="sub">'+escapeHtml(e.path)+' · '+fmtSize(e.file.size)+(e.parentHandle?'':' · 이동 불가(파일만 열음)')+'</div>';
+    row.append(cb,meta);el.appendChild(row);
+  }
+  updateMoveBtn();
+}
+function updateMoveBtn(){
+  const n=state.mover.entries.filter(e=>e.checked&&e.parentHandle).length;
+  $('moveBtn').disabled=!(n>0&&state.mover.destHandle);
+  $('moveBtn').textContent='선택한 동영상 이동'+(n?' ('+n+'개)':'');
+}
+async function resolveTarget(dest,entry){
+  const name=entry.name,size=entry.file.size;
+  const dot=name.lastIndexOf('.');const base=dot>0?name.slice(0,dot):name;const extPart=dot>0?name.slice(dot):'';
+  let candidate=name,i=1,srcPartial=null;
+  while(true){
+    let existing=null;
+    try{existing=await (await dest.getFileHandle(candidate)).getFile()}catch(e){}
+    if(!existing)return{name:candidate,existsSame:false};
+    if(existing.size===size){
+      // 같은 이름·크기라도 내용이 다르면 생략하면 안 됨: 부분 해시로 확인
+      if(srcPartial===null)srcPartial=entry.partial||await partialHash(entry.file);
+      const dstPartial=await partialHash(existing);
+      if(dstPartial===srcPartial)return{name:candidate,existsSame:true};
+    }
+    candidate=base+' ('+i+')'+extPart;i++;
+  }
+}
+async function moveVideos(destHandle,subName){
+  const targets=state.mover.entries.filter(e=>e.checked&&e.parentHandle);
+  if(!targets.length||!destHandle)return{moved:0,skippedCopy:0,failed:0,kept:0};
+  // 권한은 클릭 시점(사용자 활성화가 살아 있을 때) 먼저 요청
+  const okPerm=await requestReadWrite([destHandle,...targets.map(e=>e.parentHandle)]);
+  if(!okPerm){$('moveResult').textContent='이동 권한이 거부됐어요.';return{moved:0,skippedCopy:0,failed:targets.length,kept:0}}
+  let dest=destHandle;
+  const sub=(subName||'').trim();
+  if(sub)dest=await destHandle.getDirectoryHandle(sub,{create:true});
+  let moved=0,skippedCopy=0,failed=0,kept=0,movedSize=0;const failures=[];
+  for(let i=0;i<targets.length;i++){
+    const e=targets[i];setProg(i,targets.length);
+    setStatus('이동 중... ('+(i+1)+'/'+targets.length+') '+e.name);
+    try{
+      const{ name:targetName,existsSame }=await resolveTarget(dest,e);
+      if(existsSame)skippedCopy++;
+      else{
+        const fh=await dest.getFileHandle(targetName,{create:true});
+        const writable=await fh.createWritable();
+        await writable.write(e.file);await writable.close();
+      }
+      // 복사가 끝난 뒤에만 원본 삭제
+      try{await e.parentHandle.removeEntry(e.name);e.moved=true;moved++;movedSize+=e.file.size}
+      catch(err){kept++;failures.push(e.name+': 복사는 됐지만 원본 삭제 실패 - '+err.message)}
+    }catch(err){failed++;failures.push(e.name+': '+err.message)}
+  }
+  setProg(0,0);
+  state.mover.entries=state.mover.entries.filter(e=>!e.moved);
+  renderMover();renderChips();
+  const summary='이동 완료 '+moved+'개'+(skippedCopy?' (이미 있어 복사 생략 '+skippedCopy+'개)':'')+(kept?' · 복사만 되고 원본 남음 '+kept+'개':'')+(failed?' · 실패 '+failed+'개':'');
+  $('moveResult').textContent=summary+(failures.length?'\n'+failures.join('\n'):'');
+  setStatus(summary);
+  addHistory({tab:TAB_LABEL.mover,action:'이동',folders:foldersOf(targets),fileCount:targets.length,
+    count:moved,size:movedSize,note:'목적지: '+destHandle.name+(sub?'/'+sub:'')+(skippedCopy?' · 복사 생략 '+skippedCopy+'개':'')});
+  return{moved,skippedCopy,failed,kept};
+}
+
+/* ---------- 메타데이터 ---------- */
+function videoMeta(file){return new Promise(res=>{
+  const url=URL.createObjectURL(file);const v=document.createElement('video');v.preload='metadata';v.muted=true;v.src=url;
+  const to=setTimeout(()=>{cleanup();res({duration:NaN,width:0,height:0,thumb:null})},8000);
+  function cleanup(){clearTimeout(to);URL.revokeObjectURL(url)}
+  v.onloadedmetadata=async()=>{const meta={duration:v.duration,width:v.videoWidth,height:v.videoHeight,thumb:null};
+    try{v.currentTime=Math.min(1,(v.duration||2)/2);await new Promise(r=>{v.onseeked=r;setTimeout(r,2500)});
+      const c=document.createElement('canvas');c.width=224;c.height=144;c.getContext('2d').drawImage(v,0,0,224,144);meta.thumb=c.toDataURL('image/jpeg',0.7);}catch(e){}
+    cleanup();res(meta)};
+  v.onerror=()=>{cleanup();res({duration:NaN,width:0,height:0,thumb:null})};
+})}
+async function photoMeta(file){
+  try{
+    const dims=await imageDims(file);
+    let bmp;
+    try{bmp=await createImageBitmap(file,{resizeWidth:224,resizeHeight:144,resizeQuality:'low'})}
+    catch(e){bmp=await createImageBitmap(file)}
+    const c=document.createElement('canvas');c.width=224;c.height=144;
+    const ctx=c.getContext('2d');ctx.drawImage(bmp,0,0,224,144);
+    const thumb=c.toDataURL('image/jpeg',0.7);
+    const dc=document.createElement('canvas');dc.width=9;dc.height=8;
+    const dctx=dc.getContext('2d');dctx.drawImage(bmp,0,0,9,8);
+    const px=dctx.getImageData(0,0,9,8).data;const gray=[];
+    for(let i=0;i<72;i++)gray.push(0.299*px[i*4]+0.587*px[i*4+1]+0.114*px[i*4+2]);
+    let hash=0n;
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){hash=(hash<<1n)|(gray[y*9+x]>gray[y*9+x+1]?1n:0n)}
+    const meta={width:dims?dims.width:bmp.width,height:dims?dims.height:bmp.height,thumb,dhash:hash};
+    if(bmp.close)bmp.close();
+    return meta;
+  }catch(e){return{width:0,height:0,thumb:null,dhash:null}}
+}
+function hamming(a,b){let x=a^b,n=0;while(x){n+=Number(x&1n);x>>=1n}return n}
+
+/* ---------- 중복 분석 공통 ---------- */
+async function exactGroups(entries,seq){
+  const bySize=new Map();
+  for(const e of entries){if(!bySize.has(e.file.size))bySize.set(e.file.size,[]);bySize.get(e.file.size).push(e)}
+  const candidates=[...bySize.values()].filter(g=>g.length>1).flat();
+  const cached=await cacheGetMany(candidates);
+  for(const e of candidates){const c=cached.get(e);if(c){if(c.hash)e.hash=c.hash;if(c.partial)e.partial=c.partial}}
+  // 1) partial hash narrows candidates (skips full read for most same-size files)
+  const needPartial=candidates.filter(e=>!e.partial&&!e.hash);
+  if(needPartial.length){
+    setStatus('1단계: 같은 크기 '+candidates.length+'개 부분 확인 중...');
+    await mapLimit(needPartial,4,async e=>{if(cancelled(seq))return;e.partial=await partialHash(e.file)});
+  }
+  if(cancelled(seq))return{groups:[],inExact:new Set(),cancelled:true};
+  const byPartial=new Map();
+  for(const e of candidates){const k=e.hash?('h:'+e.hash):('p:'+e.file.size+':'+e.partial);
+    if(!byPartial.has(k))byPartial.set(k,[]);byPartial.get(k).push(e)}
+  const needFull=[...byPartial.values()].filter(g=>g.length>1).flat().filter(e=>!e.hash);
+  if(needFull.length){
+    setStatus('2단계: 후보 '+needFull.length+'개 전체 내용 확인 중...');
+    await mapLimit(needFull,4,async e=>{if(cancelled(seq))return;e.hash=await hashFile(e.file)});
+  }
+  if(cancelled(seq))return{groups:[],inExact:new Set(),cancelled:true};
+  const byHash=new Map();
+  for(const e of candidates){if(!e.hash)continue;const k=e.file.size+':'+e.hash;
+    if(!byHash.has(k))byHash.set(k,[]);byHash.get(k).push(e)}
+  const groups=[];const inExact=new Set();
+  for(const g of byHash.values())if(g.length>1){groups.push({type:'exact',items:g});g.forEach(e=>inExact.add(e))}
+  cachePutMany(candidates.filter(e=>e.hash||e.partial).map(e=>[e,{...(cached.get(e)||{}),hash:e.hash,partial:e.partial}]));
+  return{groups,inExact};
+}
+function pickKeeper(g,preferBig){
+  const sorted=[...g.items].sort((a,b)=>{
+    if(preferBig){const pa=(a.meta?a.meta.width*a.meta.height:0),pb=(b.meta?b.meta.width*b.meta.height:0);if(pb!==pa)return pb-pa;if(b.file.size!==a.file.size)return b.file.size-a.file.size}
+    return (a.file.lastModified-b.file.lastModified)||(a.path.length-b.path.length);
+  });
+  g.keeper=sorted[0];
+  for(const e of g.items)e.checked=(e!==g.keeper&&g.type==='exact');
+}
+
+async function analyzePhotos(list){
+  const seq=beginAnalysis();
+  state.photo.entries=list;state.photo.groups=[];
+  if(!list.length){setStatus('사진이 없어요.');renderDup('photo');endAnalysis(seq);return}
+  const t0=performance.now();
+  setStatus('사진 '+list.length+'장 분석 중...');
+  const{groups,inExact,cancelled:wasCancelled}=await exactGroups(list,seq);
+  if(wasCancelled||cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
+  const wantSimilar=$('simCheck').checked;
+  const exactItems=groups.flatMap(g=>g.items);
+  const rest=list.filter(e=>!inExact.has(e));
+  const needMeta=wantSimilar?list:exactItems;
+  // restore cached meta (dhash/thumb/dims)
+  const cached=await cacheGetMany(needMeta.filter(e=>!e.meta));
+  for(const e of needMeta){const c=cached.get(e);
+    if(c&&c.dhash!==undefined&&!e.meta)e.meta={width:c.width||0,height:c.height||0,thumb:c.thumb||null,dhash:c.dhash===null?null:BigInt(c.dhash)}}
+  const missing=needMeta.filter(e=>!e.meta);
+  if(missing.length){
+    setStatus((wantSimilar?'3단계: 비슷한 사진 확인용 ':'썸네일 ')+missing.length+'장 읽는 중...');
+    await mapLimit(missing,6,async e=>{if(cancelled(seq))return;e.meta=await photoMeta(e.file)});
+    cachePutMany(missing.filter(e=>e.meta).map(e=>[e,{...(cached.get(e)||{}),hash:e.hash,partial:e.partial,
+      dhash:e.meta.dhash===null?null:e.meta.dhash.toString(),width:e.meta.width,height:e.meta.height,thumb:e.meta.thumb}]));
+  }
+  if(cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
+  if(wantSimilar){
+    const threshold=Number($('simRange').value);const maxDist=Math.floor(64*(100-threshold)/100);
+    const used=new Set();
+    for(let i=0;i<rest.length;i++){
+      if(used.has(rest[i])||!rest[i].meta||rest[i].meta.dhash===null)continue;
+      const g=[rest[i]];
+      for(let j=i+1;j<rest.length;j++){
+        if(used.has(rest[j])||!rest[j].meta||rest[j].meta.dhash===null)continue;
+        if(hamming(rest[i].meta.dhash,rest[j].meta.dhash)<=maxDist)g.push(rest[j]);
+      }
+      if(g.length>1){groups.push({type:'similar',items:g});g.forEach(e=>used.add(e))}
+    }
+  }
+  for(const g of groups)pickKeeper(g,true);
+  state.photo.groups=groups;endAnalysis(seq);renderDup('photo');
+  addHistory({tab:TAB_LABEL.photo,action:'분석',folders:foldersOf(list),fileCount:list.length,groups:groups.length});
+  setStatus('분석 완료 ('+((performance.now()-t0)/1000).toFixed(1)+'초). 남길 사진은 자동 추천했어요.'+(wantSimilar?'':' 비슷한 사진 찾기는 꺼져 있어요.'));
+}
+async function analyzeVideos(list){
+  const seq=beginAnalysis();
+  state.video.entries=list;state.video.groups=[];
+  if(!list.length){setStatus('동영상이 없어요.');renderDup('video');endAnalysis(seq);return}
+  setStatus('동영상 '+list.length+'개 분석 중...');
+  const{groups,inExact,cancelled:wasCancelled}=await exactGroups(list,seq);
+  if(wasCancelled||cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
+  const rest=list.filter(e=>!inExact.has(e));
+  setStatus('비슷한 동영상 확인 중...');
+  await mapLimit(rest,3,async e=>{if(cancelled(seq))return;e.meta=await videoMeta(e.file)});
+  if(cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
+  const used=new Set();
+  for(let i=0;i<rest.length;i++){
+    if(used.has(rest[i])||!isFinite(rest[i].meta.duration))continue;
+    const g=[rest[i]];
+    for(let j=i+1;j<rest.length;j++){
+      if(used.has(rest[j])||!isFinite(rest[j].meta.duration))continue;
+      const a=rest[i],b=rest[j];
+      if(Math.abs(a.meta.duration-b.meta.duration)<=1&&a.meta.width===b.meta.width&&a.meta.height===b.meta.height&&Math.abs(a.file.size-b.file.size)/Math.max(a.file.size,b.file.size)<=0.05)g.push(b);
+    }
+    if(g.length>1){groups.push({type:'similar',items:g});g.forEach(e=>used.add(e))}
+  }
+  await mapLimit(groups.flatMap(g=>g.items).filter(e=>!e.meta),3,async e=>{e.meta=await videoMeta(e.file)});
+  for(const g of groups)pickKeeper(g,false);
+  state.video.groups=groups;endAnalysis(seq);renderDup('video');
+  addHistory({tab:TAB_LABEL.video,action:'분석',folders:foldersOf(list),fileCount:list.length,groups:groups.length});
+}
+
+function renderDup(tab){
+  const groups=state[tab].groups;
+  const exact=groups.filter(g=>g.type==='exact'),similar=groups.filter(g=>g.type==='similar');
+  const dupCount=exact.reduce((n,g)=>n+g.items.length-1,0);
+  const reclaim=exact.reduce((n,g)=>n+g.items.filter(e=>e!==g.keeper).reduce((m,e)=>m+e.file.size,0),0);
+  const unit=tab==='photo'?'장':'개';
+  $(tab+'Summary').textContent=!state[tab].entries.length?'폴더를 고르면 분석해요. 폴더 추가를 눌러 여러 폴더를 합쳐 검사할 수 있어요.'
+    :groups.length?('완전 중복 '+exact.length+'묶음 · 삭제 후보 '+dupCount+unit+' · 아낄 용량 '+fmtSize(reclaim)+(similar.length?' · 비슷함 '+similar.length+'묶음':'')):'중복이 없어요. 🎉';
+  if(groups.length)setStatus('남길 파일은 자동 추천했어요. 체크를 바꿔도 됩니다. 비슷한 파일은 자동 체크하지 않아요.');
+  const el=$(tab+'Groups');el.innerHTML='';
+  const exactOnly=$(tab+'ExactOnly')&&$(tab+'ExactOnly').checked;
+  const visibleGroups=exactOnly?groups.filter(g=>g.type==='exact'):groups;
+  if(exactOnly&&similar.length&&!visibleGroups.length)
+    el.innerHTML='<p class="status">완전 중복은 없어요. 비슷함 '+similar.length+'묶음은 숨겨져 있어요.</p>';
+  for(const g of visibleGroups){
+    const box=document.createElement('div');box.className='group';
+    box.innerHTML='<h3>'+(g.type==='exact'?'🔁 완전 중복':'👀 비슷해요 (확인 필요)')+' · '+g.items.length+unit+'</h3>';
+    for(const e of g.items){
+      const row=document.createElement('div');row.className='item';
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
+      cb.onchange=()=>{e.checked=cb.checked;renderDup(tab)};
+      const img=document.createElement('img');img.loading='lazy';if(e.meta&&e.meta.thumb)img.src=e.meta.thumb;img.alt='';
+      const meta=document.createElement('div');meta.className='meta';
+      const info=tab==='photo'
+        ?(e.meta&&e.meta.width?e.meta.width+'×'+e.meta.height:'정보 없음')
+        :(e.meta?fmtDur(e.meta.duration)+' · '+e.meta.width+'×'+e.meta.height:'정보 없음');
+      meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' '+(e===g.keeper?'<span class="badge">남길 추천</span>':'<span class="badge dup">중복 후보</span>')+(e.sourceLabel?' <span class="badge src">📁 '+escapeHtml(e.sourceLabel)+'</span>':'')+'</div>'+
+        '<div class="sub">'+escapeHtml(e.path)+'</div>'+
+        '<div class="sub">'+fmtSize(e.file.size)+' · '+info+' · '+new Date(e.file.lastModified).toLocaleString('ko-KR')+(e.parentHandle?'':' · 삭제 불가(파일만 열음)')+'</div>';
+      const actions=document.createElement('div');actions.className='itemActions';
+      const keepBtn=document.createElement('button');keepBtn.type='button';keepBtn.className='keepOnlyBtn';
+      keepBtn.textContent=e===g.keeper?'남기는 중':'이것만 남기기';keepBtn.disabled=e===g.keeper;
+      keepBtn.onclick=()=>keepOnly(tab,g,e);
+      const delBtn=document.createElement('button');delBtn.type='button';delBtn.className='danger deleteOneBtn';
+      delBtn.textContent='삭제';delBtn.disabled=!e.parentHandle;
+      delBtn.title=e.parentHandle?'이 파일만 삭제/격리':'파일만 열어 삭제할 수 없어요';
+      delBtn.onclick=()=>deleteOne(tab,g,e);
+      const stateEl=document.createElement('span');stateEl.className='state'+(e.checked?' on':'');
+      stateEl.textContent=e.checked?'☑ 삭제 체크됨':'☐ 남김';
+      actions.append(keepBtn,delBtn,stateEl);
+      row.append(cb,img,meta,actions);box.appendChild(row);
+    }
+    el.appendChild(box);
+  }
+  $(tab+'Csv').disabled=!groups.length;
+  updateDeleteBtn(tab);
+}
+function updateDeleteBtn(tab){
+  const checked=state[tab].groups.flatMap(g=>g.items).filter(e=>e.checked);
+  const n=checked.filter(e=>e.parentHandle).length;
+  const size=checked.reduce((m,e)=>m+e.file.size,0);
+  const unit=tab==='photo'?'장':'개';
+  const btn=$(tab+'Delete');
+  btn.disabled=!(n>0&&$(tab+'Confirm').value.trim()==='삭제');
+  btn.textContent='선택한 중복 '+(tab==='photo'?'사진':'동영상')+' 삭제'+(n?' ('+n+'개)':'');
+  const info=$(tab+'SelInfo');if(info)info.textContent='체크 '+checked.length+unit+' · '+fmtSize(size);
+  const tBtn=$(tab+'ToolbarDelete');
+  if(tBtn){tBtn.disabled=n===0;tBtn.textContent='선택 삭제'+(n?' ('+n+'개)':'')}
+}
+function selectAllDup(tab){
+  for(const g of state[tab].groups)for(const e of g.items)e.checked=(e!==g.keeper);
+  renderDup(tab);
+  setStatus('남길 추천 1개씩만 빼고 전부 체크했어요. 비슷함 후보도 포함돼요.');
+}
+function selectNoneDup(tab){
+  for(const g of state[tab].groups)for(const e of g.items)e.checked=false;
+  renderDup(tab);
+}
+function keepOnly(tab,g,entry){
+  g.keeper=entry;
+  for(const e of g.items)e.checked=(e!==entry);
+  renderDup(tab);
+  setStatus('이 파일만 남기고 같은 묶음 나머지를 체크했어요: '+entry.name);
+}
+async function toolbarDelete(tab){
+  const n=state[tab].groups.flatMap(g=>g.items).filter(e=>e.checked&&e.parentHandle).length;
+  if(!n)return;
+  if($(tab+'Confirm').value.trim()!=='삭제'){
+    setStatus("삭제하려면 아래 칸에 '삭제'를 먼저 입력하세요.");
+    $(tab+'Confirm').focus();$(tab+'Confirm').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  await deleteChecked(tab);
+}
+function quarantineName(prefix){
+  const d=new Date();const pad=n=>String(n).padStart(2,'0');
+  return (prefix||'_격리_')+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+}
+function selectedMode(tab){return document.querySelector('input[name="'+tab+'Mode"]:checked')?.value||'quarantine'}
+async function quarantineOne(e,qName,manifests){
+  const qDir=await e.parentHandle.getDirectoryHandle(qName,{create:true});
+  const{ name:targetName }=await resolveTarget(qDir,e);
+  let copied=false;
+  try{const existing=await (await qDir.getFileHandle(targetName)).getFile();
+    if(existing.size===e.file.size&&await partialHash(existing)===await partialHash(e.file))copied=true;
+  }catch(err){}
+  if(!copied){
+    const fh=await qDir.getFileHandle(targetName,{create:true});
+    const writable=await fh.createWritable();
+    await writable.write(e.file);await writable.close();
+    const check=await (await qDir.getFileHandle(targetName)).getFile();
+    if(check.size!==e.file.size)throw new Error('격리 복사 크기 불일치');
+  }
+  if(!manifests.has(qDir))manifests.set(qDir,[]);
+  manifests.get(qDir).push({originalPath:e.path,quarantineFile:targetName,size:e.file.size,time:new Date().toISOString()});
+  await e.parentHandle.removeEntry(e.name);
+  return{qDir,storedName:targetName};
+}
+async function writeManifests(manifests){
+  for(const[qDir,items]of manifests){
+    let existing=[];
+    try{const f=await (await qDir.getFileHandle('manifest.json')).getFile();
+      existing=JSON.parse(await f.text());if(!Array.isArray(existing))existing=[]}catch(e){}
+    const fh=await qDir.getFileHandle('manifest.json',{create:true});
+    const writable=await fh.createWritable();
+    await writable.write(JSON.stringify(existing.concat(items),null,2));await writable.close();
+  }
+}
+async function performDelete(tab,targets,confirmTitle,confirmBody,okText){
+  if(!targets.length)return{deleted:0,failed:0};
+  const mode=selectedMode(tab);const quarantine=true;const trash=mode==='trash';
+  const okPerm=await requestReadWrite(targets.map(e=>e.parentHandle));
+  if(!okPerm){setStatus('삭제 권한이 거부됐어요.');return{deleted:0,failed:targets.length}}
+  const confirmed=await showConfirm(confirmTitle,confirmBody,okText);
+  if(!confirmed){setStatus('취소했어요. 아무것도 지우지 않았어요.');return{deleted:0,failed:0,cancelled:true}}
+  const qName=quarantineName(trash?'_휴지통_':'_격리_');const manifests=new Map();const trashRecords=[];
+  let ok=0,fail=0,okSize=0;const failures=[];let doneCount=0;
+  setStatus((trash?'휴지통 보관':'격리 이동')+' 중... 0/'+targets.length);
+  await mapLimit(targets,8,async e=>{
+    try{
+      const kept=await quarantineOne(e,qName,manifests);
+      trashRecords.push({time:new Date().toISOString(),tab:TAB_LABEL[tab],tabKey:tab,
+        mode:trash?'휴지통':'격리',qFolder:qName,storedName:kept.storedName,
+        originalPath:e.path,originalName:e.name,size:e.file.size,
+        qDir:kept.qDir,parentHandle:e.parentHandle});
+      e.deleted=true;ok++;okSize+=e.file.size;
+    }catch(err){fail++;failures.push(e.name+': '+err.message)}
+    doneCount++;setStatus((trash?'휴지통 보관':'격리 이동')+' 중... '+doneCount+'/'+targets.length);
+  });
+  if(manifests.size){try{await writeManifests(manifests)}catch(e){failures.push('manifest.json 기록 실패: '+e.message)}}
+  if(trashRecords.length&&!await trashAdd(trashRecords))
+    failures.push('휴지통 기록 저장 실패: 보관 파일은 있지만 휴지통 창에 뜨지 않을 수 있어요.');
+  setProg(0,0);
+  for(const g of state[tab].groups){
+    g.items=g.items.filter(e=>!e.deleted);
+    if(g.items.length&&!g.items.includes(g.keeper))g.keeper=g.items[0];
+  }
+  state[tab].groups=state[tab].groups.filter(g=>g.items.length>1);
+  state[tab].entries=state[tab].entries.filter(e=>!e.deleted);
+  $(tab+'Confirm').value='';
+  renderDup(tab);renderChips();
+  const doneWord=(trash?'휴지통 보관 완료 · 휴지통 폴더: ':'격리 이동 완료 · 격리 폴더: ')+qName+' (각 파일이 있던 폴더 안)';
+  setStatus(doneWord+' '+ok+'개'+(fail?' · 실패 '+fail+'개\n'+failures.join('\n'):''));
+  addHistory({tab:TAB_LABEL[tab],action:trash?'휴지통 보관':'격리',folders:foldersOf(targets),
+    fileCount:targets.length,count:ok,size:okSize});
+  return{deleted:ok,failed:fail,quarantine};
+}
+async function deleteChecked(tab){
+  const targets=state[tab].groups.flatMap(g=>g.items).filter(e=>e.checked&&e.parentHandle);
+  if(!targets.length)return{deleted:0,failed:0};
+  const trash=selectedMode(tab)==='trash';
+  const totalSize=targets.reduce((n,e)=>n+e.file.size,0);
+  const actionWord=trash?'휴지통 폴더에 보관':'격리 폴더로 이동';
+  return performDelete(tab,targets,
+    (trash?'휴지통 보관':'격리 이동')+' 최종 확인',
+    '<p><b>'+targets.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 '+actionWord+'합니다.'+
+    ' 각 파일이 있던 폴더 안의 '+(trash?'_휴지통_날짜시간':'_격리_날짜시간')+' 폴더로 옮기고 manifest.json을 남겨요. 바로 지우지 않아요.</p>'+pathListHtml(targets),
+    trash?'휴지통에 보관':'격리로 이동');
+}
+async function deleteOne(tab,g,entry){
+  if(!entry.parentHandle){setStatus('파일만 열어 삭제할 수 없어요. 폴더로 열어주세요.');return{deleted:0,failed:1}}
+  const trash=selectedMode(tab)==='trash';
+  const warn=entry===g.keeper?'<p><b>⚠ 남길 추천 파일입니다.</b> 이 파일을 지우면 같은 묶음의 다른 파일이 남습니다.</p>':'';
+  return performDelete(tab,[entry],
+    '개별 '+(trash?'휴지통 보관':'격리 이동')+' 확인',
+    warn+'<p>이 파일 하나만 '+(trash?'휴지통 폴더에 보관':'격리 폴더로 이동')+'합니다. 바로 지우지 않고 manifest.json 기록이 남아요.</p>'+
+    '<ul><li>'+escapeHtml(entry.name)+'</li><li>'+escapeHtml(entry.path)+'</li><li>'+fmtSize(entry.file.size)+'</li></ul>',
+    trash?'휴지통에 보관':'격리로 이동');
+}
+function saveCsv(tab){
+  const rows=[['구분','이름','경로','크기(byte)','삭제선택']];
+  for(const g of state[tab].groups)for(const e of g.items)rows.push([g.type==='exact'?'완전중복':'비슷함',e.name,e.path,e.file.size,e.checked?'삭제':'남김']);
+  const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=(tab==='photo'?'중복사진목록.csv':'중복동영상목록.csv');a.click();
+}
+
+/* ---------- 탭/선택 연결 ---------- */
+async function startWithEntries(list,append){
+  return addSourceEntries(activeTab,list,{label:'선택한 파일',kind:'files'});
+}
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=async()=>{
+    activeTab=btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+activeTab));
+    $('analyzeSel').textContent=activeTab==='mover'?'선택한 폴더 동영상 추가하기':'선택한 폴더 추가해서 분석';
+    renderChips();
+    if(currentDir)await showFolderList(currentDir);
+  };
+});
+$('pickParent').onclick=async()=>{
+  if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
+  try{const dir=await showDirectoryPicker({mode:'readwrite'});navStack=[];await showFolderList(dir)}catch(e){}
+};
+async function pickAndAddFolder(){
+  if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
+  try{
+    const dir=await showDirectoryPicker({mode:'readwrite'});
+    setStatus(dir.name+' 폴더 읽는 중...');
+    const r=await addFolderEntries(activeTab,dir);
+    setStatus(r.added?('📁 '+r.source.label+'에서 '+r.added+'개를 추가했어요. 전체 '+r.total+'개를 합쳐서 검사해요. 다른 폴더도 폴더 추가로 계속 넣을 수 있어요.')
+      :('📁 '+r.source.label+'은 이미 추가된 폴더예요. 중복 항목은 쌓지 않았어요.'));
+  }catch(e){}
+}
+$('addFolder').onclick=pickAndAddFolder;
+$('pickFolder').onclick=pickAndAddFolder;
+$('pickFiles').onclick=()=>{
+  $('fileInput').accept=activeTab==='photo'?'image/*,.heic,.heif':'video/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg';
+  $('fileInput').click();
+};
+$('fileInput').onchange=async()=>{
+  const files=[...$('fileInput').files].filter(f=>matchKind(f.name,activeTab));
+  await addSourceEntries(activeTab,files.map(f=>({file:f,path:f.name,parentHandle:null,name:f.name})),{label:'선택한 파일',kind:'files'});
+  $('fileInput').value='';
+};
+$('backBtn').onclick=async()=>{const prev=navStack.pop();if(prev)await showFolderList(prev)};
+$('selAll').onclick=()=>{folderRows.forEach(r=>r.sel=true);renderFolderList()};
+$('selNone').onclick=()=>{folderRows.forEach(r=>r.sel=false);renderFolderList()};
+$('analyzeSel').onclick=async()=>{
+  const tab=activeTab;let added=0;
+  for(const r of folderRows.filter(r=>r.sel)){
+    const out=[];
+    if(r.directOnly){
+      try{for await(const h of r.handle.values()){if(h.kind==='file'&&matchKind(h.name,tab)){try{out.push({file:await h.getFile(),path:h.name,parentHandle:r.handle,name:h.name})}catch(e){}}}}catch(e){}
+      const res=await addSourceEntries(tab,out,{label:r.handle.name,handle:r.handle,defer:true});
+      added+=res.added;
+    }else{
+      const res=await addFolderEntries(tab,r.handle,{defer:true});
+      added+=res.added;
+    }
+  }
+  await refreshTab(tab);
+  setStatus(added?('선택한 폴더에서 '+added+'개를 추가했어요. 전체 '+state[tab].entries.length+'개를 합쳐서 검사해요.')
+    :'이미 추가된 폴더예요. 중복 항목은 쌓지 않았어요.');
+};
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=async e=>{
+  e.preventDefault();drop.classList.remove('over');
+  const tab=activeTab;const fileEntries=[];let added=0,touched=false;
+  for(const item of e.dataTransfer.items){
+    if(item.getAsFileSystemHandle){const h=await item.getAsFileSystemHandle();if(!h)continue;
+      if(h.kind==='directory'){const res=await addFolderEntries(tab,h,{defer:true});added+=res.added;touched=true}
+      else if(matchKind(h.name,tab)){try{fileEntries.push({file:await h.getFile(),path:h.name,parentHandle:null,name:h.name})}catch(err){}}
+    }
+  }
+  if(!fileEntries.length&&!touched)
+    for(const f of e.dataTransfer.files)if(matchKind(f.name,tab))fileEntries.push({file:f,path:f.name,parentHandle:null,name:f.name});
+  if(fileEntries.length){
+    const res=await addSourceEntries(tab,fileEntries,{label:'선택한 파일',kind:'files',defer:true});
+    added+=res.added;touched=true;
+  }
+  if(touched){await refreshTab(tab);
+    setStatus(added?('끌어다 놓은 폴더/파일에서 '+added+'개를 추가했어요. 전체 '+state[tab].entries.length+'개를 합쳐서 검사해요.')
+      :'이미 추가된 항목이에요. 중복은 쌓지 않았어요.');}
+};
+
+/* mover buttons */
+$('moverAll').onclick=()=>{state.mover.entries.forEach(e=>e.checked=true);renderMover()};
+$('moverNone').onclick=()=>{state.mover.entries.forEach(e=>e.checked=false);renderMover()};
+$('moverClear').onclick=()=>clearSources('mover');
+$('pickDest').onclick=async()=>{
+  if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
+  try{state.mover.destHandle=await showDirectoryPicker({mode:'readwrite'});$('destName').textContent='목적 폴더: '+state.mover.destHandle.name;updateMoveBtn()}catch(e){}
+};
+$('moveBtn').onclick=async()=>{
+  const targets=state.mover.entries.filter(e=>e.checked&&e.parentHandle);
+  if(!targets.length||!state.mover.destHandle)return;
+  const totalSize=targets.reduce((n,e)=>n+e.file.size,0);
+  const sub=$('destSub').value.trim();
+  const confirmed=await showConfirm('이동 최종 확인',
+    '<p><b>'+targets.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 목적지 <b>'+
+    escapeHtml(state.mover.destHandle.name+(sub?'/'+sub:''))+'</b>(으)로 이동합니다. 복사 후 원본이 삭제돼요.</p>'+pathListHtml(targets),
+    '이동 실행');
+  if(!confirmed){setStatus('취소했어요. 아무것도 옮기지 않았어요.');return}
+  await moveVideos(state.mover.destHandle,$('destSub').value);
+};
+
+/* dup buttons */
+$('simRange').oninput=()=>{$('simVal').textContent=$('simRange').value+'%'};
+$('simRange').onchange=async()=>{if(state.photo.entries.length&&$('simCheck').checked)await analyzePhotos(state.photo.entries)};
+$('simCheck').onchange=async()=>{if(state.photo.entries.length)await analyzePhotos(state.photo.entries)};
+$('cancelBtn').onclick=()=>{analysisSeq++;$('cancelBtn').style.display='none';setProg(0,0);setStatus('분석을 취소했어요.')}
+for(const tab of ['photo','video']){
+  $(tab+'Confirm').addEventListener('input',()=>updateDeleteBtn(tab));
+  $(tab+'Delete').onclick=()=>deleteChecked(tab);
+  $(tab+'Csv').onclick=()=>saveCsv(tab);
+  $(tab+'SelectAll').onclick=()=>selectAllDup(tab);
+  $(tab+'SelectNone').onclick=()=>selectNoneDup(tab);
+  $(tab+'ToolbarDelete').onclick=()=>toolbarDelete(tab);
+  $(tab+'ExactOnly').onchange=()=>renderDup(tab);
+}
+
+/* ---------- 원클릭 업그레이드 ---------- */
+let pendingUpdate=null;
+function compareVersion(a,b){
+  const pa=String(a).split('.').map(n=>parseInt(n,10)||0),pb=String(b).split('.').map(n=>parseInt(n,10)||0);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d}
+  return 0;
+}
+function markUpdateBadge(on){
+  const btn=$('updateBtn');if(!btn)return;
+  btn.classList.toggle('hasUpdate',!!on);
+  btn.innerHTML='⬆ 업그레이드 확인'+(on?' <span class="updateDot">새 버전</span>':'');
+}
+async function fetchUpdateInfo(){
+  const res=await fetch(UPDATE_BASE+'version.json',{cache:'no-store'});
+  if(!res.ok)throw new Error('버전 정보를 받지 못했어요 (HTTP '+res.status+')');
+  const info=await res.json();
+  if(!info||!info.version)throw new Error('버전 정보 형식이 올바르지 않아요.');
+  return info;
+}
+async function checkUpdate(manual){
+  try{
+    const info=await fetchUpdateInfo();
+    const available=compareVersion(info.version,APP_VERSION)>0;
+    pendingUpdate=available?info:null;
+    markUpdateBadge(available);
+    if(manual){
+      $('updateReload').style.display='none';
+      $('updateStatus').textContent='';
+      if(available){
+        $('updateBody').innerHTML='<p>새 버전 <b>'+escapeHtml(info.version)+'</b>이 있어요. (현재 '+escapeHtml(APP_VERSION)+')</p>'+
+          (info.notes?'<p class="status">'+escapeHtml(info.notes)+'</p>':'')+
+          '<p class="status">업그레이드 버튼을 누르면 새 앱 파일로 교체해요. 처음 한 번은 설치된 app.html 위치를 골라주세요.</p>';
+        $('updateApply').style.display='inline-block';
+      }else{
+        $('updateBody').innerHTML='<p>최신 버전이에요. (현재 '+escapeHtml(APP_VERSION)+')</p>';
+        $('updateApply').style.display='none';
+      }
+      $('updateBack').classList.add('open');
+    }
+    return {current:APP_VERSION,latest:info.version,updateAvailable:available,notes:info.notes||''};
+  }catch(err){
+    if(manual){
+      $('updateBody').innerHTML='<p>업그레이드 확인에 실패했어요.</p>';
+      $('updateStatus').textContent=err.message;
+      $('updateApply').style.display='none';
+      $('updateReload').style.display='none';
+      $('updateBack').classList.add('open');
+    }
+    return null;
+  }
+}
+let updateDbPromise=null;
+function updateDb(){if(!updateDbPromise){updateDbPromise=new Promise(res=>{
+  try{const req=indexedDB.open('tongsil-media-update',1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('kv'))req.result.createObjectStore('kv')};
+    req.onsuccess=()=>res(req.result);req.onerror=()=>res(null);
+  }catch(e){res(null)}
+})}return updateDbPromise}
+async function loadAppFileHandle(){
+  const db=await updateDb();if(!db)return null;
+  return new Promise(res=>{try{const r=db.transaction('kv').objectStore('kv').get('appFileHandle');
+    r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}});
+}
+async function saveAppFileHandle(handle){
+  const db=await updateDb();if(!db)return;
+  return new Promise(res=>{try{const tx=db.transaction('kv','readwrite');
+    tx.objectStore('kv').put(handle,'appFileHandle');tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}});
+}
+async function ensureWritePermission(handle){
+  if(!handle||!handle.queryPermission)return true;
+  let perm=await handle.queryPermission({mode:'readwrite'});
+  if(perm!=='granted'&&handle.requestPermission)perm=await handle.requestPermission({mode:'readwrite'});
+  return perm==='granted';
+}
+async function applyUpdate(handleOverride){
+  const status=$('updateStatus');
+  try{
+    if(status)status.textContent='새 버전 파일을 받는 중...';
+    const res=await fetch(UPDATE_BASE+'app.html',{cache:'no-store'});
+    if(!res.ok)throw new Error('새 버전 파일을 받지 못했어요 (HTTP '+res.status+')');
+    const text=await res.text();
+    if(!text.includes('<title>통실 미디어 정리</title>'))throw new Error('받은 파일이 통실 미디어 정리 앱이 아니에요. 기존 파일은 건드리지 않았어요.');
+    let handle=handleOverride||await loadAppFileHandle();
+    if(!handle){
+      if(!window.showSaveFilePicker)throw new Error('이 브라우저에서는 파일 교체가 안 돼요. Chrome/Edge에서 열어주세요.');
+      if(status)status.textContent='설치된 app.html 위치를 골라주세요. (한 번만 고르면 다음부터 자동이에요)';
+      handle=await showSaveFilePicker({suggestedName:'app.html',types:[{description:'HTML 파일',accept:{'text/html':['.html']}}]});
+    }
+    if(!await ensureWritePermission(handle))throw new Error('파일 쓰기 권한이 거부됐어요. 기존 파일은 건드리지 않았어요.');
+    const writable=await handle.createWritable();
+    await writable.write(text);await writable.close();
+    await saveAppFileHandle(handle);
+    markUpdateBadge(false);pendingUpdate=null;
+    if(status)status.textContent='업그레이드 완료! 앱을 다시 열어주세요.';
+    $('updateApply').style.display='none';
+    $('updateReload').style.display='inline-block';
+    return {ok:true,bytes:text.length};
+  }catch(err){
+    if(status)status.textContent='업그레이드 실패: '+err.message;
+    return {ok:false,error:err.message};
+  }
+}
+$('updateBtn').onclick=()=>checkUpdate(true);
+$('updateClose').onclick=()=>$('updateBack').classList.remove('open');
+$('updateApply').onclick=()=>applyUpdate();
+$('updateReload').onclick=()=>location.reload();
+setTimeout(()=>{checkUpdate(false)},800);
+
+window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,deleteChecked,deleteOne,selectAllDup,selectNoneDup,keepOnly,renderDup,hashFile,clearCache,partialHash,loadHistory,showConfirm,
+  addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
+  trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,
+  APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,
+  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click()};
+</script>
+</body>
+</html>
