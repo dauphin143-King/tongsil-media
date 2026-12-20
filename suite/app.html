@@ -149,12 +149,21 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </header>
 <main>
 <nav class="tabs">
-<button class="tab active" data-tab="mover">🎬 동영상 모으기</button>
-<button class="tab" data-tab="photo">🖼 중복 사진 정리</button>
-<button class="tab" data-tab="video">🎞 중복 동영상 삭제</button>
+<button class="tab active" data-tab="photo">① 🖼 중복 사진 정리</button>
+<button class="tab" data-tab="video">② 🎞 중복 동영상 정리</button>
+<button class="tab" data-tab="mover">③ 🎬 동영상 모으기</button>
 </nav>
 
 <section class="card">
+<div class="row">
+<button id="flowFolder" class="primary" style="font-size:17px;padding:14px 22px">🚀 폴더 한 번 골라 3가지 순서대로</button>
+<button id="flowFiles" class="primary" style="font-size:17px;padding:14px 22px">🚀 파일 한 번 골라 3가지 순서대로</button>
+</div>
+<p style="color:var(--muted)">한 번 고르면 <b>① 중복 사진 정리 → ② 중복 동영상 정리 → ③ 동영상 모으기</b> 순서로 진행돼요. 각 단계에서 확인하고 다음으로 넘어가며, 삭제·이동은 단계마다 직접 눌러야 실행돼요.</p>
+<div id="flowBar" style="display:none;margin:10px 0;padding:12px;border:1px solid rgba(103,232,249,.55);border-radius:14px">
+<div id="flowSteps" style="font-weight:800;margin-bottom:8px"></div>
+<div class="row"><button id="flowNext" class="primary">다음 단계로 →</button><button id="flowStop">순서 진행 그만하기</button></div>
+</div>
 <div class="row">
 <button id="pickParent" class="primary">📂 상위 폴더에서 골라 열기</button>
 <button id="addFolder" class="primary">➕ 폴더 추가</button>
@@ -176,7 +185,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <p class="status" id="status"></p>
 </section>
 
-<section class="card panel active" id="panel-mover">
+<section class="card panel" id="panel-mover">
 <h2 style="margin-top:0">동영상 모으기</h2>
 <p class="status" id="moverSummary">폴더를 고르면 동영상 목록이 나와요.</p>
 <div class="toolbar" id="moverToolbar">
@@ -193,7 +202,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <div id="moverList"></div>
 </section>
 
-<section class="card panel" id="panel-photo">
+<section class="card panel active" id="panel-photo">
 <h2 style="margin-top:0">중복 사진 정리</h2>
 <div class="row"><label><input type="checkbox" id="simCheck" checked> 비슷한 사진도 찾기</label>
 <label>기준 <b id="simVal">90%</b></label>
@@ -264,9 +273,9 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.20.3';
+const APP_VERSION='2026.12.20.4';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
-let activeTab='mover';
+let activeTab='photo';
 const state={
   mover:{entries:[],destHandle:null,sources:[]},
   photo:{entries:[],groups:[],sources:[]},
@@ -279,7 +288,7 @@ function ext(name){return name.split('.').pop().toLowerCase()}
 function isVideo(n){return VIDEO_EXT.has(ext(n))}
 function isPhoto(n){return PHOTO_EXT.has(ext(n))}
 function kindOf(tab){return tab==='photo'?'photo':'video'}
-function matchKind(name,tab){return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
+function matchKind(name,tab){if(tab==='all')return isPhoto(name)||isVideo(name);return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
 function fmtSize(n){if(n<1024)return n+'B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+u[i]}
 function fmtDur(s){if(!isFinite(s))return '?';s=Math.round(s);const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1268,6 +1277,65 @@ async function pickDirectory(purpose){
 }
 loadRecentFolders();
 
+/* ---------- 한번에 3가지 순서 진행 ---------- */
+const FLOW=[{tab:'photo',label:'① 중복 사진 정리'},{tab:'video',label:'② 중복 동영상 정리'},{tab:'mover',label:'③ 동영상 모으기'}];
+let flowStep=-1;
+function switchToTab(tab){document.querySelector('.tab[data-tab="'+tab+'"]').click()}
+function renderFlowBar(){
+  const bar=$('flowBar');
+  if(flowStep<0){bar.style.display='none';return}
+  bar.style.display='block';
+  $('flowSteps').innerHTML=FLOW.map((f,i)=>'<span style="'+(i===flowStep?'color:#67e8f9;text-decoration:underline':i<flowStep?'color:#57ff8a':'color:var(--muted)')+'">'+f.label+(i<flowStep?' ✓':'')+'</span>').join(' → ');
+  $('flowNext').textContent=flowStep>=2?'③ 모으기까지 왔어요 · 순서 진행 마치기':'다음 단계로 → '+FLOW[flowStep+1].label;
+}
+async function runFlowStep(step){
+  flowStep=step;renderFlowBar();
+  const tab=FLOW[step].tab;switchToTab(tab);
+  if(tab==='photo'&&state.photo.entries.length)await analyzePhotos(state.photo.entries);
+  else if(tab==='video'&&state.video.entries.length)await analyzeVideos(state.video.entries);
+  else if(tab==='mover')renderMover();
+  renderChips();renderFlowBar();
+  setStatus(FLOW[step].label+' 단계예요. 확인하고 처리한 뒤 아래 "다음 단계로"를 눌러주세요.');
+}
+async function startFlowWithEntries(all,label,handle){
+  const photos=all.filter(e=>isPhoto(e.name));
+  const videos=all.filter(e=>isVideo(e.name));
+  const opts={label,handle:handle||null,kind:handle?'folder':'files',rootName:handle?handle.name:null,defer:true};
+  if(photos.length)await addSourceEntries('photo',photos.map(e=>({...e})),opts);
+  if(videos.length){
+    await addSourceEntries('video',videos.map(e=>({...e})),opts);
+    await addSourceEntries('mover',videos.map(e=>({...e,checked:true})),opts);
+  }
+  setStatus('사진 '+photos.length+'장, 동영상 '+videos.length+'개를 나눠 넣었어요. ① 중복 사진 정리부터 시작해요.');
+  await runFlowStep(0);
+  return{photos:photos.length,videos:videos.length};
+}
+$('flowFolder').onclick=async()=>{
+  if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
+  try{
+    const dir=await pickDirectory('source');await rememberFolder(dir,'source');
+    setStatus(dir.name+' 폴더 읽는 중...');
+    const out=[];await collectFromDir(dir,dir.name,out,'all');
+    if(!out.length){setStatus('이 폴더에서 사진·동영상을 찾지 못했어요.');return}
+    await startFlowWithEntries(out,dir.name,dir);
+  }catch(e){}
+};
+$('flowFiles').onclick=()=>{
+  const inp=document.createElement('input');inp.type='file';inp.multiple=true;
+  inp.accept='image/*,video/*,.heic,.heif,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg';
+  inp.onchange=async()=>{
+    const files=[...inp.files].filter(f=>isPhoto(f.name)||isVideo(f.name));
+    if(!files.length){setStatus('사진·동영상 파일이 없어요.');return}
+    await startFlowWithEntries(files.map(f=>({file:f,path:f.name,parentHandle:null,name:f.name})),'선택한 파일',null);
+  };
+  inp.click();
+};
+$('flowNext').onclick=async()=>{
+  if(flowStep>=2){flowStep=-1;renderFlowBar();setStatus('3가지 순서 진행을 마쳤어요.');return}
+  await runFlowStep(flowStep+1);
+};
+$('flowStop').onclick=()=>{flowStep=-1;renderFlowBar();setStatus('순서 진행을 그만했어요. 탭에서 자유롭게 이어서 할 수 있어요.')};
+
 /* ---------- 탭/선택 연결 ---------- */
 async function startWithEntries(list,append){
   return addSourceEntries(activeTab,list,{label:'선택한 파일',kind:'files'});
@@ -1517,7 +1585,7 @@ window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,del
   addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
   trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,
   APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,removeRecentFolder,clearRecentFolders,renderRecentFolders,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
-  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click()};
+  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep};
 </script>
 </body>
 </html>
