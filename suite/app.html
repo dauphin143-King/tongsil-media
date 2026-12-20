@@ -84,7 +84,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 .updateDot{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:linear-gradient(120deg,#c2187a,#f472b6);color:#fff;font-size:11px;font-weight:800;box-shadow:var(--glow-magenta);vertical-align:2px}
 button.hasUpdate{border-color:rgba(244,114,182,.9);box-shadow:var(--glow-magenta)}
 .badge.src{background:rgba(34,211,238,.14);color:#a5f3fc;border:1px solid rgba(103,232,249,.55);box-shadow:0 0 10px rgba(34,211,238,.25)}
-#recentFolders{display:none;margin-top:12px}.recentRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.recentTitle{font-weight:800;color:#a5f3fc}.recentChip{border-radius:999px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.30),rgba(194,24,122,.24));font-weight:700}.recentNote{color:var(--muted);font-size:13px}
+#recentFolders{display:none;margin-top:12px}.recentRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.recentTitle{font-weight:800;color:#a5f3fc}.recentChipWrap{display:inline-flex;align-items:center;gap:2px;border-radius:999px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.30),rgba(194,24,122,.24));padding:2px 3px 2px 2px}.recentChip{border-radius:999px;border:0;background:transparent;box-shadow:none;font-weight:700;min-height:34px;padding:0 6px 0 12px}.recentChip:hover:not(:disabled){border-color:transparent;box-shadow:none;color:#fff}.recentDel{min-height:26px;width:26px;padding:0;border-radius:999px;font-size:13px;line-height:1;background:rgba(7,11,24,.55)}.recentDel:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}.recentClear{min-height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:700;color:#f9a8d4}.recentClear:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}.recentNote{color:var(--muted);font-size:13px}
 #sourceChips{display:none;margin-top:14px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:16px;background:rgba(11,17,36,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 20px rgba(34,211,238,.12)}
 #sourceChips .chipsTitle{font-weight:800;color:#a5f3fc;margin-bottom:8px}
 #sourceChips .chipsRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -264,7 +264,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.20.1';
+const APP_VERSION='2026.12.20.2';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='mover';
 const state={
@@ -1195,11 +1195,47 @@ function renderRecentFolders(){
   if(!recentFolderList.length){box.style.display='none';box.innerHTML='';return}
   box.style.display='block';
   box.innerHTML='<div class="recentRow"><span class="recentTitle">🕘 최근 폴더</span>'+
-    recentFolderList.map((r,i)=>'<button class="recentChip" data-recent="'+i+'">📁 '+escapeHtml(r.name)+'</button>').join('')+
-    '<span class="recentNote">누르면 권한 허용 후 바로 추가돼요. 폴더 선택창도 마지막 위치에서 열려요.</span></div>';
+    recentFolderList.map((r,i)=>'<span class="recentChipWrap"><button class="recentChip" data-recent="'+i+'" title="이 폴더 열기">📁 '+escapeHtml(r.name)+'</button>'+
+      '<button class="recentDel" data-recent-del="'+i+'" title="최근 폴더 목록에서 삭제" aria-label="'+escapeHtml(r.name)+' 최근 폴더 목록에서 삭제">✕</button></span>').join('')+
+    '<button class="recentClear" id="recentClearAll">최근 폴더 모두 지우기</button>'+
+    '<span class="recentNote">폴더를 누르면 권한 허용 후 바로 추가돼요. ✕는 목록에서만 지워요(실제 폴더는 그대로예요).</span></div>';
   box.querySelectorAll('[data-recent]').forEach(btn=>{
     btn.onclick=()=>openRecentFolder(recentFolderList[Number(btn.dataset.recent)]);
   });
+  box.querySelectorAll('[data-recent-del]').forEach(btn=>{
+    btn.onclick=ev=>{ev.preventDefault();ev.stopPropagation();
+      removeRecentFolder(recentFolderList[Number(btn.dataset.recentDel)]);};
+  });
+  const clearBtn=$('recentClearAll');
+  if(clearBtn)clearBtn.onclick=ev=>{ev.preventDefault();ev.stopPropagation();clearRecentFolders();};
+}
+async function recentDeleteIds(ids){
+  const db=await recentDb();if(!db||!ids.length)return false;
+  return new Promise(res=>{try{const tx=db.transaction('folders','readwrite');
+    const store=tx.objectStore('folders');for(const id of ids)store.delete(id);
+    tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}});
+}
+async function forgetLastDirIfMatches(rec){
+  const last=lastDirByPurpose[rec.purpose];if(!last)return;
+  try{if(last===rec.handle||await last.isSameEntry(rec.handle))delete lastDirByPurpose[rec.purpose]}catch(e){}
+}
+async function removeRecentFolder(rec){
+  if(!rec||rec.id==null)return false;
+  await recentDeleteIds([rec.id]);
+  await forgetLastDirIfMatches(rec);
+  await loadRecentFolders();
+  setStatus('최근 폴더 목록에서 "'+rec.name+'"을(를) 지웠어요. 실제 폴더는 그대로예요.');
+  return true;
+}
+async function clearRecentFolders(){
+  const all=await recentAll();
+  const targets=all.filter(r=>r.purpose==='source');
+  if(!targets.length){renderRecentFolders();return false}
+  await recentDeleteIds(targets.map(r=>r.id));
+  delete lastDirByPurpose.source;
+  await loadRecentFolders();
+  setStatus('최근 폴더 목록을 모두 지웠어요. 실제 폴더는 그대로예요.');
+  return true;
 }
 async function openRecentFolder(rec){
   if(!rec||!rec.handle)return null;
@@ -1461,7 +1497,7 @@ setTimeout(()=>{checkUpdate(false)},800);
 window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,deleteChecked,deleteOne,selectAllDup,selectNoneDup,keepOnly,renderDup,hashFile,clearCache,partialHash,loadHistory,showConfirm,
   addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
   trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,
-  APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
+  APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,removeRecentFolder,clearRecentFolders,renderRecentFolders,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
   switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click()};
 </script>
 </body>
