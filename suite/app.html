@@ -257,14 +257,14 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <h2>⬆ 업그레이드</h2>
 <div id="updateBody"></div>
 <p class="status" id="updateStatus"></p>
-<div class="row"><button id="updateClose">닫기</button><button id="updateReload" class="primary" style="display:none">지금 새로고침</button><button id="updateApply" class="primary" style="display:none">업그레이드</button></div>
+<div class="row"><button id="updateClose">닫기</button><button id="updateResetHandle">설치 파일 위치 다시 고르기</button><button id="updateReload" class="primary" style="display:none">지금 새로고침</button><button id="updateApply" class="primary" style="display:none">업그레이드</button></div>
 </div></div>
 <input type="file" id="fileInput" multiple hidden>
 <script>
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.20.2';
+const APP_VERSION='2026.12.20.3';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='mover';
 const state={
@@ -754,15 +754,15 @@ function renderMover(){
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
     cb.onchange=()=>{e.checked=cb.checked;renderMover()};
     const meta=document.createElement('div');meta.className='meta';meta.style.flex='1';meta.style.minWidth='0';
-    meta.innerHTML='<div class="name">'+escapeHtml(e.name)+(e.sourceLabel?' <span class="badge src">📁 '+escapeHtml(e.sourceLabel)+'</span>':'')+'</div><div class="sub">'+escapeHtml(e.path)+' · '+fmtSize(e.file.size)+(e.parentHandle?'':' · 이동 불가(파일만 열음)')+'</div>';
+    meta.innerHTML='<div class="name">'+escapeHtml(e.name)+(e.sourceLabel?' <span class="badge src">📁 '+escapeHtml(e.sourceLabel)+'</span>':'')+'</div><div class="sub">'+escapeHtml(e.path)+' · '+fmtSize(e.file.size)+(e.parentHandle?'':' · 파일만 열음(복사로 모으기, 원본 유지)')+'</div>';
     row.append(cb,meta);el.appendChild(row);
   }
   updateMoveBtn();
 }
 function updateMoveBtn(){
-  const n=state.mover.entries.filter(e=>e.checked&&e.parentHandle).length;
-  $('moveBtn').disabled=!(n>0&&state.mover.destHandle);
-  $('moveBtn').textContent='선택한 동영상 이동'+(n?' ('+n+'개)':'');
+  const n=state.mover.entries.filter(e=>e.checked).length;
+  $('moveBtn').disabled=n===0;
+  $('moveBtn').textContent='선택한 동영상 모으기'+(n?' ('+n+'개)':'')+(n&&!state.mover.destHandle?' · 목적 폴더부터 고르기':'');
 }
 async function resolveTarget(dest,entry){
   const name=entry.name,size=entry.file.size;
@@ -782,7 +782,7 @@ async function resolveTarget(dest,entry){
   }
 }
 async function moveVideos(destHandle,subName){
-  const targets=state.mover.entries.filter(e=>e.checked&&e.parentHandle);
+  const targets=state.mover.entries.filter(e=>e.checked);
   if(!targets.length||!destHandle)return{moved:0,skippedCopy:0,failed:0,kept:0};
   // 권한은 클릭 시점(사용자 활성화가 살아 있을 때) 먼저 요청
   const okPerm=await requestReadWrite([destHandle,...targets.map(e=>e.parentHandle)]);
@@ -790,7 +790,7 @@ async function moveVideos(destHandle,subName){
   let dest=destHandle;
   const sub=(subName||'').trim();
   if(sub)dest=await destHandle.getDirectoryHandle(sub,{create:true});
-  let moved=0,skippedCopy=0,failed=0,kept=0,movedSize=0;const failures=[];
+  let moved=0,copied=0,skippedCopy=0,failed=0,kept=0,movedSize=0;const failures=[];
   for(let i=0;i<targets.length;i++){
     const e=targets[i];setProg(i,targets.length);
     setStatus('이동 중... ('+(i+1)+'/'+targets.length+') '+e.name);
@@ -802,20 +802,22 @@ async function moveVideos(destHandle,subName){
         const writable=await fh.createWritable();
         await writable.write(e.file);await writable.close();
       }
-      // 복사가 끝난 뒤에만 원본 삭제
-      try{await e.parentHandle.removeEntry(e.name);e.moved=true;moved++;movedSize+=e.file.size}
-      catch(err){kept++;failures.push(e.name+': 복사는 됐지만 원본 삭제 실패 - '+err.message)}
+      // 복사가 끝난 뒤에만 원본 삭제. 파일만 연 경우(parentHandle 없음)는 복사로 모으고 원본 유지
+      if(e.parentHandle){
+        try{await e.parentHandle.removeEntry(e.name);e.moved=true;moved++;movedSize+=e.file.size}
+        catch(err){kept++;failures.push(e.name+': 복사는 됐지만 원본 삭제 실패 - '+err.message)}
+      }else{e.moved=true;copied++;movedSize+=e.file.size}
     }catch(err){failed++;failures.push(e.name+': '+err.message)}
   }
   setProg(0,0);
   state.mover.entries=state.mover.entries.filter(e=>!e.moved);
   renderMover();renderChips();
-  const summary='이동 완료 '+moved+'개'+(skippedCopy?' (이미 있어 복사 생략 '+skippedCopy+'개)':'')+(kept?' · 복사만 되고 원본 남음 '+kept+'개':'')+(failed?' · 실패 '+failed+'개':'');
+  const summary='모으기 완료 · 이동 '+moved+'개'+(copied?' · 복사 '+copied+'개(원본 유지)':'')+(skippedCopy?' (이미 있어 복사 생략 '+skippedCopy+'개)':'')+(kept?' · 복사만 되고 원본 남음 '+kept+'개':'')+(failed?' · 실패 '+failed+'개':'');
   $('moveResult').textContent=summary+(failures.length?'\n'+failures.join('\n'):'');
   setStatus(summary);
   addHistory({tab:TAB_LABEL.mover,action:'이동',folders:foldersOf(targets),fileCount:targets.length,
     count:moved,size:movedSize,note:'목적지: '+destHandle.name+(sub?'/'+sub:'')+(skippedCopy?' · 복사 생략 '+skippedCopy+'개':'')});
-  return{moved,skippedCopy,failed,kept};
+  return{moved,copied,skippedCopy,failed,kept};
 }
 
 /* ---------- 메타데이터 ---------- */
@@ -1358,13 +1360,18 @@ $('pickDest').onclick=async()=>{
   try{state.mover.destHandle=await pickDirectory('dest');await rememberFolder(state.mover.destHandle,'dest');$('destName').textContent='목적 폴더: '+state.mover.destHandle.name;updateMoveBtn()}catch(e){}
 };
 $('moveBtn').onclick=async()=>{
-  const targets=state.mover.entries.filter(e=>e.checked&&e.parentHandle);
-  if(!targets.length||!state.mover.destHandle)return;
+  const targets=state.mover.entries.filter(e=>e.checked);
+  if(!targets.length)return;
+  if(!state.mover.destHandle){
+    if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
+    try{state.mover.destHandle=await pickDirectory('dest');await rememberFolder(state.mover.destHandle,'dest');$('destName').textContent='목적 폴더: '+state.mover.destHandle.name;updateMoveBtn()}
+    catch(e){setStatus('목적 폴더를 고르지 않아 취소했어요.');return}
+  }
   const totalSize=targets.reduce((n,e)=>n+e.file.size,0);
   const sub=$('destSub').value.trim();
   const confirmed=await showConfirm('이동 최종 확인',
     '<p><b>'+targets.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 목적지 <b>'+
-    escapeHtml(state.mover.destHandle.name+(sub?'/'+sub:''))+'</b>(으)로 이동합니다. 복사 후 원본이 삭제돼요.</p>'+pathListHtml(targets),
+    escapeHtml(state.mover.destHandle.name+(sub?'/'+sub:''))+'</b>(으)로 이동합니다. 폴더에서 연 파일은 복사 후 원본이 삭제되고, 파일만 연 파일은 복사로 모으고 원본이 남아요.</p>'+pathListHtml(targets),
     '이동 실행');
   if(!confirmed){setStatus('취소했어요. 아무것도 옮기지 않았어요.');return}
   await moveVideos(state.mover.destHandle,$('destSub').value);
@@ -1398,7 +1405,7 @@ function markUpdateBadge(on){
   btn.innerHTML='⬆ 업그레이드'+(on?' <span class="updateDot">새 버전</span>':'');
 }
 async function fetchUpdateInfo(){
-  const res=await fetch(UPDATE_BASE+'version.json',{cache:'no-store'});
+  const res=await fetch(UPDATE_BASE+'version.json?t='+Date.now(),{cache:'no-store'});
   if(!res.ok)throw new Error('버전 정보를 받지 못했어요 (HTTP '+res.status+')');
   const info=await res.json();
   if(!info||!info.version)throw new Error('버전 정보 형식이 올바르지 않아요.');
@@ -1416,7 +1423,7 @@ async function checkUpdate(manual){
       if(available){
         $('updateBody').innerHTML='<p>새 버전 <b>'+escapeHtml(info.version)+'</b>이 있어요. (현재 '+escapeHtml(APP_VERSION)+')</p>'+
           (info.notes?'<p class="status">'+escapeHtml(info.notes)+'</p>':'')+
-          '<p class="status">업그레이드 버튼을 누르면 새 앱 파일로 교체해요. 처음 한 번은 설치된 app.html 위치를 골라주세요.</p>';
+          '<p class="status">업그레이드 버튼을 누르면 새 앱 파일로 교체해요. 처음 한 번은 설치된 app.html 위치를 골라주세요. 보통 <b>%LOCALAPPDATA%\\TongsilMediaSuite\\app.html</b> 이에요. 탐색기 주소창에 %LOCALAPPDATA%\\TongsilMediaSuite 를 붙여넣으면 바로 열려요.</p>';
         $('updateApply').style.display='inline-block';
       }else{
         $('updateBody').innerHTML='<p>최신 버전이에요. (현재 '+escapeHtml(APP_VERSION)+')</p>';
@@ -1463,10 +1470,12 @@ async function applyUpdate(handleOverride){
   const status=$('updateStatus');
   try{
     if(status)status.textContent='새 버전 파일을 받는 중...';
-    const res=await fetch(UPDATE_BASE+'app.html',{cache:'no-store'});
+    const res=await fetch(UPDATE_BASE+'app.html?t='+Date.now(),{cache:'no-store'});
     if(!res.ok)throw new Error('새 버전 파일을 받지 못했어요 (HTTP '+res.status+')');
     const text=await res.text();
     if(!text.includes('<title>통실 미디어 정리</title>'))throw new Error('받은 파일이 통실 미디어 정리 앱이 아니에요. 기존 파일은 건드리지 않았어요.');
+    const vm=text.match(/APP_VERSION='([^']+)'/);
+    if(pendingUpdate&&(!vm||vm[1]!==pendingUpdate.version))throw new Error('서버 파일이 아직 새 버전으로 바뀌지 않았어요(받은 버전 '+(vm?vm[1]:'확인 불가')+'). 1분 뒤 다시 눌러주세요.');
     let handle=handleOverride||await loadAppFileHandle();
     if(!handle){
       if(!window.showSaveFilePicker)throw new Error('이 브라우저에서는 파일 교체가 안 돼요. Chrome/Edge에서 열어주세요.');
@@ -1476,6 +1485,11 @@ async function applyUpdate(handleOverride){
     if(!await ensureWritePermission(handle))throw new Error('파일 쓰기 권한이 거부됐어요. 기존 파일은 건드리지 않았어요.');
     const writable=await handle.createWritable();
     await writable.write(text);await writable.close();
+    // 쓴 파일을 다시 읽어 새 버전이 실제로 들어갔는지 확인
+    try{const back=await (await handle.getFile()).text();
+      if(!back.includes("APP_VERSION='"+(pendingUpdate?pendingUpdate.version:'')+"'")&&pendingUpdate)
+        throw new Error('파일을 썼지만 새 버전이 확인되지 않았어요. 설치 파일 위치를 다시 골라주세요.');
+    }catch(e){if(e.message.includes('새 버전이 확인'))throw e}
     await saveAppFileHandle(handle);
     markUpdateBadge(false);pendingUpdate=null;
     if(status)status.textContent='업그레이드 완료! 앱을 다시 열어주세요.';
@@ -1491,6 +1505,11 @@ $('versionLabel').textContent='v'+APP_VERSION;
 $('updateBtn').onclick=()=>checkUpdate(true);
 $('updateClose').onclick=()=>$('updateBack').classList.remove('open');
 $('updateApply').onclick=()=>applyUpdate();
+$('updateResetHandle').onclick=async()=>{
+  const db=await updateDb();
+  if(db)await new Promise(res=>{try{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete('appFileHandle');tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}});
+  $('updateStatus').textContent='저장된 설치 파일 위치를 지웠어요. 업그레이드를 누르면 위치를 다시 고를 수 있어요. (%LOCALAPPDATA%\\TongsilMediaSuite\\app.html)';
+};
 $('updateReload').onclick=()=>location.reload();
 setTimeout(()=>{checkUpdate(false)},800);
 
