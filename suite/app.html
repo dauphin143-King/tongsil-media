@@ -273,7 +273,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.20.4';
+const APP_VERSION='2026.12.20.5';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -733,6 +733,24 @@ function pathListHtml(entries){
   return '<ul>'+shown+more+'</ul>';
 }
 
+/* 탭 사이 동기화: ②에서 격리한 동영상이 ③ 모으기에 남지 않게, ③에서 이동한 동영상이 ②에 남지 않게 */
+function entrySig(e){return e.path+'|'+e.file.size}
+function syncRemoved(tab,removedEntries){
+  if(!removedEntries.length)return;
+  const sigs=new Set(removedEntries.map(entrySig));
+  if(tab==='video'){
+    const before=state.mover.entries.length;
+    state.mover.entries=state.mover.entries.filter(e=>!sigs.has(entrySig(e)));
+    if(state.mover.entries.length!==before)renderMover();
+  }
+  if(tab==='mover'){
+    state.video.entries=state.video.entries.filter(e=>!sigs.has(entrySig(e)));
+    for(const g of state.video.groups||[])g.items=g.items.filter(e=>!sigs.has(entrySig(e)));
+    state.video.groups=(state.video.groups||[]).filter(g=>g.items.length>1);
+    if(activeTab==='video')renderDup('video');
+  }
+}
+
 /* ---------- 동영상 모으기 ---------- */
 function setMoverEntries(list,append){
   if(!append){state.mover.entries=[];state.mover.sources=[]}
@@ -819,6 +837,7 @@ async function moveVideos(destHandle,subName){
     }catch(err){failed++;failures.push(e.name+': '+err.message)}
   }
   setProg(0,0);
+  syncRemoved('mover',state.mover.entries.filter(e=>e.moved));
   state.mover.entries=state.mover.entries.filter(e=>!e.moved);
   renderMover();renderChips();
   const summary='모으기 완료 · 이동 '+moved+'개'+(copied?' · 복사 '+copied+'개(원본 유지)':'')+(skippedCopy?' (이미 있어 복사 생략 '+skippedCopy+'개)':'')+(kept?' · 복사만 되고 원본 남음 '+kept+'개':'')+(failed?' · 실패 '+failed+'개':'');
@@ -1120,7 +1139,9 @@ async function performDelete(tab,targets,confirmTitle,confirmBody,okText){
     if(g.items.length&&!g.items.includes(g.keeper))g.keeper=g.items[0];
   }
   state[tab].groups=state[tab].groups.filter(g=>g.items.length>1);
+  const removedNow=state[tab].entries.filter(e=>e.deleted);
   state[tab].entries=state[tab].entries.filter(e=>!e.deleted);
+  syncRemoved(tab,removedNow);
   $(tab+'Confirm').value='';
   renderDup(tab);renderChips();
   const doneWord=(trash?'휴지통 보관 완료 · 휴지통 폴더: ':'격리 이동 완료 · 격리 폴더: ')+qName+' (각 파일이 있던 폴더 안)';
@@ -1289,13 +1310,21 @@ function renderFlowBar(){
   $('flowNext').textContent=flowStep>=2?'③ 모으기까지 왔어요 · 순서 진행 마치기':'다음 단계로 → '+FLOW[flowStep+1].label;
 }
 async function runFlowStep(step){
+  // 비어 있는 단계는 자동으로 건너뜀 (사진만/동영상만 있는 경우)
+  while(step<2&&!state[FLOW[step].tab].entries.length){
+    setStatus(FLOW[step].label+' 단계는 대상이 없어 건너뛰어요.');
+    step++;
+  }
   flowStep=step;renderFlowBar();
   const tab=FLOW[step].tab;switchToTab(tab);
-  if(tab==='photo'&&state.photo.entries.length)await analyzePhotos(state.photo.entries);
-  else if(tab==='video'&&state.video.entries.length)await analyzeVideos(state.video.entries);
-  else if(tab==='mover')renderMover();
+  $('flowNext').disabled=true;$('flowNext').textContent='분석 중...';
+  try{
+    if(tab==='photo'&&state.photo.entries.length)await analyzePhotos(state.photo.entries);
+    else if(tab==='video'&&state.video.entries.length)await analyzeVideos(state.video.entries);
+    else if(tab==='mover')renderMover();
+  }finally{$('flowNext').disabled=false}
   renderChips();renderFlowBar();
-  setStatus(FLOW[step].label+' 단계예요. 확인하고 처리한 뒤 아래 "다음 단계로"를 눌러주세요.');
+  setStatus(FLOW[step].label+' 단계예요. 확인하고 처리한 뒤 "다음 단계로"를 눌러주세요.');
 }
 async function startFlowWithEntries(all,label,handle){
   const photos=all.filter(e=>isPhoto(e.name));
@@ -1585,7 +1614,7 @@ window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,del
   addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
   trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,
   APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,removeRecentFolder,clearRecentFolders,renderRecentFolders,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
-  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep};
+  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep,syncRemoved};
 </script>
 </body>
 </html>
