@@ -26,10 +26,23 @@ background-attachment:fixed}
 ::-webkit-scrollbar-track{background:#070b18}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#155e75,#7e1d63);border-radius:8px;border:2px solid #070b18}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#0891b2,#c2187a)}
-header{padding:30px 16px 6px;max-width:1020px;margin:auto}
+header{position:sticky;top:0;z-index:40;padding:16px 16px 10px;max-width:1020px;margin:auto;
+background:linear-gradient(180deg,rgba(5,7,15,.92),rgba(5,7,15,.78));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+border-bottom:1px solid var(--line)}
+.headerRow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.headerText{min-width:0;flex:1}
+.updateBox{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:center}
+#updateBtn{min-height:50px;padding:0 20px;font-size:16px;font-weight:900;border-radius:15px;
+background:linear-gradient(120deg,#22d3ee,#818cf8 60%,#e91e9c);color:#fff;border-color:rgba(165,243,252,.85);
+box-shadow:0 0 22px rgba(34,211,238,.45),0 0 22px rgba(233,30,156,.28);text-shadow:0 1px 8px rgba(0,0,0,.45)}
+#updateBtn:hover:not(:disabled){box-shadow:0 0 34px rgba(34,211,238,.65),0 0 34px rgba(233,30,156,.45);border-color:#fff}
+#updateBtn.hasUpdate{animation:updatePulse 1.6s ease-in-out infinite;border-color:#fff}
+@keyframes updatePulse{0%,100%{box-shadow:0 0 18px rgba(233,30,156,.5)}50%{box-shadow:0 0 40px rgba(233,30,156,.95),0 0 26px rgba(34,211,238,.6)}}
+.versionLabel{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+@media(max-width:640px){.headerRow{flex-direction:column}.updateBox{align-self:stretch}#updateBtn{width:100%}}
 h1{margin:0;font-size:30px;letter-spacing:-.5px}
 h1 .grad{background:linear-gradient(92deg,#67e8f9 0%,#22d3ee 34%,#818cf8 68%,#f472b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(34,211,238,.35))}
-header p{color:var(--muted);line-height:1.6;margin:10px 0 4px}
+header p{color:var(--muted);line-height:1.6;margin:8px 0 2px}
 main{max-width:1020px;margin:auto;padding:0 16px 48px}
 h2{letter-spacing:-.3px}
 .card h2{display:flex;align-items:center;gap:10px}
@@ -71,6 +84,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 .updateDot{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:linear-gradient(120deg,#c2187a,#f472b6);color:#fff;font-size:11px;font-weight:800;box-shadow:var(--glow-magenta);vertical-align:2px}
 button.hasUpdate{border-color:rgba(244,114,182,.9);box-shadow:var(--glow-magenta)}
 .badge.src{background:rgba(34,211,238,.14);color:#a5f3fc;border:1px solid rgba(103,232,249,.55);box-shadow:0 0 10px rgba(34,211,238,.25)}
+#recentFolders{display:none;margin-top:12px}.recentRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.recentTitle{font-weight:800;color:#a5f3fc}.recentChip{border-radius:999px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.30),rgba(194,24,122,.24));font-weight:700}.recentNote{color:var(--muted);font-size:13px}
 #sourceChips{display:none;margin-top:14px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:16px;background:rgba(11,17,36,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 20px rgba(34,211,238,.12)}
 #sourceChips .chipsTitle{font-weight:800;color:#a5f3fc;margin-bottom:8px}
 #sourceChips .chipsRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -108,7 +122,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 .trashItem:first-of-type{border-top:none}
 .trashItem .row{margin-top:8px;justify-content:flex-start}
 .trashItem button{min-height:38px;padding:0 12px;font-size:13px}
-.toolbar{position:sticky;top:10px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(11,17,36,.78);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--line-strong);border-radius:16px;padding:11px;margin:14px 0;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 22px rgba(34,211,238,.12)}
+.toolbar{position:sticky;top:150px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(11,17,36,.78);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--line-strong);border-radius:16px;padding:11px;margin:14px 0;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 22px rgba(34,211,238,.12)}
 .toolbar .selInfo{font-weight:800;margin-left:auto;color:#a5f3fc;text-shadow:0 0 12px rgba(34,211,238,.5)}
 .toolbar .toolbarRow{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .toolbar input[type=text]{min-width:150px}
@@ -116,14 +130,22 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 .itemActions button{min-height:38px;padding:0 10px;font-size:13px}
 .itemActions .state{font-size:12px;font-weight:800;text-align:center;color:var(--muted)}
 .itemActions .state.on{color:#f9a8d4;text-shadow:0 0 10px rgba(233,30,156,.55)}
-@media(max-width:640px){.item{flex-wrap:wrap}.itemActions{flex-direction:row;width:100%;align-items:center}.itemActions .state{margin-left:auto}h1{font-size:25px}.tab{font-size:14px;min-height:52px}.card{padding:16px}}
+@media(max-width:640px){.toolbar{top:236px}.item{flex-wrap:wrap}.itemActions{flex-direction:row;width:100%;align-items:center}.itemActions .state{margin-left:auto}h1{font-size:25px}.tab{font-size:14px;min-height:52px}.card{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
+<div class="headerRow">
+<div class="headerText">
 <h1>🎬 <span class="grad">통실 미디어 정리</span></h1>
 <p>동영상 모으기, 중복 사진 정리, 중복 동영상 삭제를 한 앱에서 해요. 파일은 PC 안에서만 처리되고 업로드되지 않습니다. Chrome 또는 Edge에서 사용하세요.</p>
+</div>
+<div class="updateBox">
+<button id="updateBtn" title="새 버전이 있는지 확인하고 바로 적용해요">⬆ 업그레이드</button>
+<span class="versionLabel" id="versionLabel">v2026.12.20.1</span>
+</div>
+</div>
 </header>
 <main>
 <nav class="tabs">
@@ -140,9 +162,9 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button id="pickFiles">파일 열기</button>
 <button id="historyBtn">🕘 검사 기록</button>
 <button id="trashBtn">🗑 휴지통</button>
-<button id="updateBtn">⬆ 업그레이드 확인</button>
 </div>
 <p style="color:var(--muted)" id="pickerHint"><b>폴더 추가</b>를 누를 때마다 다른 위치의 폴더를 골라 현재 탭 목록에 누적할 수 있어요. 예를 들어 D:\사진과 E:\백업을 합쳐서 중복을 검사해요. 상위 폴더에서는 하위 폴더를 클릭 선택, <b>Shift+클릭</b> 범위 선택, Ctrl+클릭 토글, 더블클릭으로 안으로 들어가요.</p>
+<div id="recentFolders"></div>
 <div id="sourceChips"></div>
 <div id="drop">여기에 폴더나 파일을 끌어다 놓아도 돼요</div>
 <div id="folderTools" class="row" style="margin-top:12px;display:none">
@@ -242,7 +264,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.19.1';
+const APP_VERSION='2026.12.20.1';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='mover';
 const state={
@@ -1126,6 +1148,88 @@ function saveCsv(tab){
   a.download=(tab==='photo'?'중복사진목록.csv':'중복동영상목록.csv');a.click();
 }
 
+
+/* ---------- 마지막 폴더 경로 유지 / 최근 폴더 ---------- */
+const lastDirByPurpose={};let recentFolderList=[];
+let recentDbPromise=null;
+function recentDb(){if(!recentDbPromise){recentDbPromise=new Promise(res=>{
+  try{const req=indexedDB.open('tongsil-media-recent',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('folders',{keyPath:'id',autoIncrement:true});
+    req.onsuccess=()=>res(req.result);req.onerror=()=>res(null);
+  }catch(e){res(null)}
+})}return recentDbPromise}
+async function recentAll(){
+  const db=await recentDb();if(!db)return[];
+  return new Promise(res=>{try{const r=db.transaction('folders','readonly').objectStore('folders').getAll();
+    r.onsuccess=()=>res((r.result||[]).sort((a,b)=>b.time-a.time));r.onerror=()=>res([])}catch(e){res([])}});
+}
+async function rememberFolder(handle,purpose){
+  if(!handle||handle.kind!=='directory')return null;
+  lastDirByPurpose[purpose]=handle;
+  try{
+    const all=await recentAll();const db=await recentDb();if(!db)return null;
+    let existing=null;
+    for(const rec of all){try{if(rec.purpose===purpose&&await rec.handle.isSameEntry(handle)){existing=rec;break}}catch(e){}}
+    const rec={name:handle.name,purpose,time:Date.now(),handle};
+    if(existing)rec.id=existing.id;
+    await new Promise(res=>{try{const tx=db.transaction('folders','readwrite');
+      tx.objectStore('folders').put(rec);tx.oncomplete=()=>res();tx.onerror=()=>res()}catch(e){res()}});
+    // keep max 5 per purpose
+    const fresh=await recentAll();
+    const samePurpose=fresh.filter(r=>r.purpose===purpose);
+    if(samePurpose.length>5){const tx=db.transaction('folders','readwrite');
+      for(const old of samePurpose.slice(5))tx.objectStore('folders').delete(old.id);}
+  }catch(e){}
+  await loadRecentFolders();
+  return handle;
+}
+async function loadRecentFolders(){
+  const all=await recentAll();
+  for(const rec of all)if(!lastDirByPurpose[rec.purpose])lastDirByPurpose[rec.purpose]=rec.handle;
+  recentFolderList=all.filter(r=>r.purpose==='source').slice(0,5);
+  renderRecentFolders();
+  return recentFolderList;
+}
+function renderRecentFolders(){
+  const box=$('recentFolders');if(!box)return;
+  if(!recentFolderList.length){box.style.display='none';box.innerHTML='';return}
+  box.style.display='block';
+  box.innerHTML='<div class="recentRow"><span class="recentTitle">🕘 최근 폴더</span>'+
+    recentFolderList.map((r,i)=>'<button class="recentChip" data-recent="'+i+'">📁 '+escapeHtml(r.name)+'</button>').join('')+
+    '<span class="recentNote">누르면 권한 허용 후 바로 추가돼요. 폴더 선택창도 마지막 위치에서 열려요.</span></div>';
+  box.querySelectorAll('[data-recent]').forEach(btn=>{
+    btn.onclick=()=>openRecentFolder(recentFolderList[Number(btn.dataset.recent)]);
+  });
+}
+async function openRecentFolder(rec){
+  if(!rec||!rec.handle)return null;
+  try{
+    let perm='granted';
+    if(rec.handle.queryPermission)perm=await rec.handle.queryPermission({mode:'readwrite'});
+    if(perm!=='granted'&&rec.handle.requestPermission)
+      perm=await rec.handle.requestPermission({mode:'readwrite'});
+    if(perm!=='granted'){setStatus('폴더 권한이 거부됐어요. 폴더 추가로 다시 골라주세요.');return null}
+    setStatus(rec.name+' 폴더 읽는 중...');
+    const r=await addFolderEntries(activeTab,rec.handle);
+    await rememberFolder(rec.handle,'source');
+    setStatus(r.added?('📁 '+r.source.label+'에서 '+r.added+'개를 추가했어요. 전체 '+r.total+'개를 합쳐서 검사해요.')
+      :('📁 '+r.source.label+'은 이미 추가된 폴더예요.'));
+    return r;
+  }catch(e){setStatus('최근 폴더를 열지 못했어요: '+e.message);return null}
+}
+async function pickDirectory(purpose){
+  const opts={mode:'readwrite',id:'tongsil-media-'+purpose};
+  const last=lastDirByPurpose[purpose];
+  if(last)opts.startIn=last;
+  try{return await showDirectoryPicker(opts)}
+  catch(e){
+    if(e&&e.name==='AbortError')throw e;
+    // stale handle or unsupported startIn: retry plain, browser id still remembers
+    return await showDirectoryPicker({mode:'readwrite',id:'tongsil-media-'+purpose});
+  }
+}
+loadRecentFolders();
+
 /* ---------- 탭/선택 연결 ---------- */
 async function startWithEntries(list,append){
   return addSourceEntries(activeTab,list,{label:'선택한 파일',kind:'files'});
@@ -1142,12 +1246,13 @@ document.querySelectorAll('.tab').forEach(btn=>{
 });
 $('pickParent').onclick=async()=>{
   if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
-  try{const dir=await showDirectoryPicker({mode:'readwrite'});navStack=[];await showFolderList(dir)}catch(e){}
+  try{const dir=await pickDirectory('parent');await rememberFolder(dir,'parent');navStack=[];await showFolderList(dir)}catch(e){}
 };
 async function pickAndAddFolder(){
   if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
   try{
-    const dir=await showDirectoryPicker({mode:'readwrite'});
+    const dir=await pickDirectory('source');
+    await rememberFolder(dir,'source');
     setStatus(dir.name+' 폴더 읽는 중...');
     const r=await addFolderEntries(activeTab,dir);
     setStatus(r.added?('📁 '+r.source.label+'에서 '+r.added+'개를 추가했어요. 전체 '+r.total+'개를 합쳐서 검사해요. 다른 폴더도 폴더 추가로 계속 넣을 수 있어요.')
@@ -1214,7 +1319,7 @@ $('moverNone').onclick=()=>{state.mover.entries.forEach(e=>e.checked=false);rend
 $('moverClear').onclick=()=>clearSources('mover');
 $('pickDest').onclick=async()=>{
   if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
-  try{state.mover.destHandle=await showDirectoryPicker({mode:'readwrite'});$('destName').textContent='목적 폴더: '+state.mover.destHandle.name;updateMoveBtn()}catch(e){}
+  try{state.mover.destHandle=await pickDirectory('dest');await rememberFolder(state.mover.destHandle,'dest');$('destName').textContent='목적 폴더: '+state.mover.destHandle.name;updateMoveBtn()}catch(e){}
 };
 $('moveBtn').onclick=async()=>{
   const targets=state.mover.entries.filter(e=>e.checked&&e.parentHandle);
@@ -1254,7 +1359,7 @@ function compareVersion(a,b){
 function markUpdateBadge(on){
   const btn=$('updateBtn');if(!btn)return;
   btn.classList.toggle('hasUpdate',!!on);
-  btn.innerHTML='⬆ 업그레이드 확인'+(on?' <span class="updateDot">새 버전</span>':'');
+  btn.innerHTML='⬆ 업그레이드'+(on?' <span class="updateDot">새 버전</span>':'');
 }
 async function fetchUpdateInfo(){
   const res=await fetch(UPDATE_BASE+'version.json',{cache:'no-store'});
@@ -1346,6 +1451,7 @@ async function applyUpdate(handleOverride){
     return {ok:false,error:err.message};
   }
 }
+$('versionLabel').textContent='v'+APP_VERSION;
 $('updateBtn').onclick=()=>checkUpdate(true);
 $('updateClose').onclick=()=>$('updateBack').classList.remove('open');
 $('updateApply').onclick=()=>applyUpdate();
@@ -1355,7 +1461,7 @@ setTimeout(()=>{checkUpdate(false)},800);
 window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,deleteChecked,deleteOne,selectAllDup,selectNoneDup,keepOnly,renderDup,hashFile,clearCache,partialHash,loadHistory,showConfirm,
   addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
   trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,
-  APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,
+  APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
   switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click()};
 </script>
 </body>
