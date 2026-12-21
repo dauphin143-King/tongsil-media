@@ -258,6 +258,12 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <p class="status">격리·휴지통 보관한 파일을 여기서 복원하거나 영구 삭제할 수 있어요.</p>
 <p class="status">이전 버전에서 만든 격리 폴더는 기록이 없어 이 목록에 뜨지 않아요. 그 파일은 탐색기에서 직접 확인하세요.</p>
 <p class="status" id="trashStatus"></p>
+<div class="row" id="trashToolbar" style="position:sticky;top:0;z-index:2">
+<label><input type="checkbox" id="trashSelectAll"> 전체 선택</label>
+<span class="status" id="trashSelInfo">선택 0개</span>
+<button id="trashRestoreSel" class="primary">선택 복원</button>
+<button id="trashPurgeSel" class="danger">선택 영구 삭제</button>
+</div>
 <div id="trashList"></div>
 <div class="row"><button id="trashEmpty" class="danger">휴지통 비우기</button><button id="trashClose" class="primary">닫기</button></div>
 </div></div>
@@ -273,7 +279,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.20.5';
+const APP_VERSION='2026.12.21.1';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -634,14 +640,22 @@ function setTrashStatus(t){$('trashStatus').textContent=t||''}
 async function renderTrash(){
   const list=await trashList();const el=$('trashList');el.innerHTML='';
   $('trashEmpty').disabled=!list.length;
+  trashSelected=new Set([...trashSelected].filter(id=>list.some(r=>r.id===id)));
+  updateTrashSelInfo(list.length);
   if(!list.length){el.innerHTML='<p class="status">휴지통이 비어 있어요.</p>';return list}
   for(const rec of list){
     const item=document.createElement('div');item.className='trashItem';
     const when=new Date(rec.time).toLocaleString('ko-KR');
-    item.innerHTML='<div class="name">'+escapeHtml(rec.originalName||rec.storedName)+'</div>'+
+    const cb=document.createElement('input');cb.type='checkbox';cb.className='trashCheck';
+    cb.checked=trashSelected.has(rec.id);
+    cb.onchange=()=>{cb.checked?trashSelected.add(rec.id):trashSelected.delete(rec.id);updateTrashSelInfo()};
+    item.appendChild(cb);
+    const info=document.createElement('div');
+    info.innerHTML='<div class="name">'+escapeHtml(rec.originalName||rec.storedName)+'</div>'+
       '<div class="sub">원본: '+escapeHtml(rec.originalPath||'')+'</div>'+
       '<div class="sub">'+fmtSize(rec.size||0)+' · '+escapeHtml(when)+' · '+escapeHtml(rec.mode||'')+
       ' · '+escapeHtml(rec.tab||'')+' · 보관 폴더: '+escapeHtml(rec.qFolder||'')+'</div>';
+    item.appendChild(info);
     const row=document.createElement('div');row.className='row';
     const restoreBtn=document.createElement('button');restoreBtn.type='button';restoreBtn.className='primary trashRestoreBtn';
     restoreBtn.textContent='복원';restoreBtn.onclick=()=>restoreTrashItem(rec.id);
@@ -650,6 +664,34 @@ async function renderTrash(){
     row.append(restoreBtn,purgeBtn);item.appendChild(row);el.appendChild(item);
   }
   return list;
+}
+let trashSelected=new Set();
+function updateTrashSelInfo(total){
+  const n=trashSelected.size;
+  $('trashSelInfo').textContent='선택 '+n+'개';
+  $('trashRestoreSel').disabled=!n;$('trashPurgeSel').disabled=!n;
+  const boxes=document.querySelectorAll('.trashCheck');
+  $('trashSelectAll').checked=boxes.length>0&&n===boxes.length;
+  $('trashSelectAll').indeterminate=n>0&&n<boxes.length;
+}
+async function trashBulk(action){
+  const ids=[...trashSelected];if(!ids.length)return{ok:0,failed:0};
+  if(action==='purge'){
+    const list=(await trashList()).filter(r=>ids.includes(r.id));
+    const totalSize=list.reduce((n,r)=>n+(r.size||0),0);
+    const confirmed=await showConfirm('선택 영구 삭제 확인',
+      '<p>선택한 <b>'+list.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 영구 삭제합니다. 되돌릴 수 없어요.</p>',
+      '선택 영구 삭제');
+    if(!confirmed){setTrashStatus('취소했어요. 아무것도 지우지 않았어요.');return{ok:0,failed:0,cancelled:true}}
+  }
+  let ok=0,failed=0;
+  for(const id of ids){
+    const r=action==='restore'?await restoreTrashItem(id):await purgeTrashItem(id);
+    if(r&&r.ok){ok++;trashSelected.delete(id)}else failed++;
+  }
+  setTrashStatus((action==='restore'?'선택 복원':'선택 영구 삭제')+' 완료: '+ok+'개'+(failed?' · 실패 '+failed+'개':''));
+  await renderTrash();
+  return{ok,failed};
 }
 async function openTrash(){setTrashStatus('');await renderTrash();$('trashBack').classList.add('open')}
 async function restoreTrashItem(id){
@@ -714,6 +756,13 @@ async function emptyTrash(){
 $('trashBtn').onclick=()=>openTrash();
 $('trashClose').onclick=()=>$('trashBack').classList.remove('open');
 $('trashEmpty').onclick=()=>emptyTrash();
+$('trashSelectAll').onchange=async e=>{
+  const list=await trashList();
+  trashSelected=e.target.checked?new Set(list.map(r=>r.id)):new Set();
+  await renderTrash();
+};
+$('trashRestoreSel').onclick=()=>trashBulk('restore');
+$('trashPurgeSel').onclick=()=>trashBulk('purge');
 
 /* ---------- 최종 확인 모달 ---------- */
 let confirmResolve=null;
@@ -1612,7 +1661,7 @@ setTimeout(()=>{checkUpdate(false)},800);
 
 window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,deleteChecked,deleteOne,selectAllDup,selectNoneDup,keepOnly,renderDup,hashFile,clearCache,partialHash,loadHistory,showConfirm,
   addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
-  trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,
+  trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,trashBulk,trashSelected:()=>trashSelected,
   APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,removeRecentFolder,clearRecentFolders,renderRecentFolders,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
   switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep,syncRemoved};
 </script>
