@@ -152,7 +152,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button class="tab active" data-tab="photo">① 🖼 중복 사진 정리</button>
 <button class="tab" data-tab="video">② 🎞 중복 동영상 정리</button>
 <button class="tab" data-tab="mover">③ 🎬 동영상 모으기</button>
-<button class="tab" data-tab="moveall">④ 📦 사진·동영상 모으기</button>
+<button class="tab" data-tab="moveall">④ 🖼 사진 모으기</button>
 </nav>
 
 <section class="card">
@@ -210,18 +210,18 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </section>
 
 <section class="card panel" id="panel-moveall">
-<h2 style="margin-top:0">사진·동영상 모으기</h2>
-<p class="status" id="moveallSummary">여러 폴더를 ➕ 폴더 추가로 쌓으면 사진·동영상 목록이 나와요.</p>
+<h2 style="margin-top:0">사진 모으기</h2>
+<p class="status" id="moveallSummary">여러 폴더를 ➕ 폴더 추가로 쌓으면 사진 목록이 나와요.</p>
 <div class="toolbar">
 <button id="moveallAll">전체 선택</button><button id="moveallNone">선택 해제</button><button id="moveallClear">목록 비우기</button>
 <div class="toolbarRow">
 <button id="pickDestAll">목적 폴더 고르기</button>
 <span id="destNameAll" class="sub">아직 안 골랐어요</span>
-<input type="text" id="destSubAll" value="모은 사진·동영상" aria-label="하위 폴더 이름">
+<input type="text" id="destSubAll" value="모은 사진" aria-label="하위 폴더 이름">
 <button id="moveAllBtn" class="primary" disabled>선택한 파일 모으기</button>
 </div>
 </div>
-<p class="status">여러 폴더 안의 사진과 동영상을 한 목적 폴더로 이동해요. 복사가 끝난 뒤에만 원본을 지우고, 같은 이름 파일은 내용 확인 후 이름(1)로 구분해요.</p>
+<p class="status">여러 폴더 안의 사진을 한 목적 폴더로 이동해요. 복사가 끝난 뒤에만 원본을 지우고, 같은 이름 파일은 내용 확인 후 이름(1)로 구분해요.</p>
 <p class="status" id="moveAllResult"></p>
 <div id="moveallList"></div>
 </section>
@@ -303,7 +303,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.22.5';
+const APP_VERSION='2026.12.22.6';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -319,7 +319,7 @@ function ext(name){return name.split('.').pop().toLowerCase()}
 function isVideo(n){return VIDEO_EXT.has(ext(n))}
 function isPhoto(n){return PHOTO_EXT.has(ext(n))}
 function kindOf(tab){return tab==='photo'?'photo':'video'}
-function matchKind(name,tab){if(tab==='all'||tab==='moveall')return isPhoto(name)||isVideo(name);if(tab==='mover')return isVideo(name);return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
+function matchKind(name,tab){if(tab==='all')return isPhoto(name)||isVideo(name);if(tab==='moveall')return isPhoto(name);if(tab==='mover')return isVideo(name);return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
 function fmtSize(n){if(n<1024)return n+'B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+u[i]}
 function fmtDur(s){if(!isFinite(s))return '?';s=Math.round(s);const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -486,7 +486,7 @@ function foldersOf(entries){
     names.add(seg.length>1?seg[0]:(currentDir?currentDir.name:'파일 선택'))}
   return[...names];
 }
-const TAB_LABEL={mover:'동영상 모으기',moveall:'사진·동영상 모으기',photo:'중복 사진 정리',video:'중복 동영상 삭제'};
+const TAB_LABEL={mover:'동영상 모으기',moveall:'사진 모으기',photo:'중복 사진 정리',video:'중복 동영상 삭제'};
 /* ---------- 여러 폴더 누적 (출처 단위) ---------- */
 function entryKey(e){return (e.sourceId||'')+'|'+(e.relPath||e.path)+'|'+e.file.size+'|'+e.file.lastModified}
 function uniqueSourceLabel(tab,base){
@@ -845,7 +845,7 @@ function setMoverEntries(list,append){
   state.mover.entries=state.mover.entries.concat(fresh);
   renderMover();renderChips();
 }
-const MOVE_UI={mover:{summary:'moverSummary',list:'moverList',btn:'moveBtn',label:'동영상'},moveall:{summary:'moveallSummary',list:'moveallList',btn:'moveAllBtn',label:'사진·동영상'}};
+const MOVE_UI={mover:{summary:'moverSummary',list:'moverList',btn:'moveBtn',label:'동영상'},moveall:{summary:'moveallSummary',list:'moveallList',btn:'moveAllBtn',label:'사진'}};
 function renderMoveTab(tab){
   const ui=MOVE_UI[tab],list=state[tab].entries,sel=list.filter(e=>e.checked);
   $(ui.summary).textContent=list.length?(ui.label+' '+list.length+'개 · 선택 '+sel.length+'개 · '+fmtSize(sel.reduce((n,e)=>n+e.file.size,0))):'여러 폴더를 ➕ 폴더 추가로 쌓으면 목록이 나와요.';
@@ -1489,7 +1489,7 @@ async function pickAndAddFolder(){
 $('addFolder').onclick=pickAndAddFolder;
 $('pickFolder').onclick=pickAndAddFolder;
 $('pickFiles').onclick=()=>{
-  $('fileInput').accept=activeTab==='photo'?'image/*,.heic,.heif':activeTab==='moveall'?'image/*,video/*,.heic,.heif,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg':'video/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg';
+  $('fileInput').accept=activeTab==='photo'?'image/*,.heic,.heif':activeTab==='moveall'?'image/*,.heic,.heif':'video/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg';
   $('fileInput').click();
 };
 $('fileInput').onchange=async()=>{
