@@ -159,7 +159,13 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button id="flowFolder" class="primary" style="font-size:17px;padding:14px 22px">🚀 폴더 한 번 골라 3가지 순서대로</button>
 <button id="flowFiles" class="primary" style="font-size:17px;padding:14px 22px">🚀 파일 한 번 골라 3가지 순서대로</button>
 </div>
-<p style="color:var(--muted)">한 번 고르면 <b>① 중복 사진 정리 → ② 중복 동영상 정리 → ③ 동영상 모으기</b> 순서로 진행돼요. 각 단계에서 확인하고 다음으로 넘어가며, 삭제·이동은 단계마다 직접 눌러야 실행돼요.</p>
+<div class="row" id="flowModeRow">
+<span style="font-weight:800">진행 방식:</span>
+<button id="flowModeAuto">🤖 오토</button>
+<button id="flowModeManual">✋ 메뉴얼</button>
+<span class="status" id="flowModeInfo"></span>
+</div>
+<p style="color:var(--muted)">한 번 고르면 <b>① 중복 사진 정리 → ② 중복 동영상 정리 → ③ 동영상 모으기</b> 순서로 진행돼요. <b>오토</b>는 ①→②→③ 분석까지 자동으로 진행하고 리스트를 보여줘요. <b>메뉴얼</b>은 단계마다 다음 버튼을 눌러요. 어느 방식이든 삭제·이동은 직접 판단해서 눌러야 실행돼요.</p>
 <div id="flowBar" style="display:none;margin:10px 0;padding:12px;border:1px solid rgba(103,232,249,.55);border-radius:14px">
 <div id="flowSteps" style="font-weight:800;margin-bottom:8px"></div>
 <div class="row"><button id="flowNext" class="primary">다음 단계로 →</button><button id="flowStop">순서 진행 그만하기</button></div>
@@ -279,7 +285,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.22.2';
+const APP_VERSION='2026.12.22.3';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1350,6 +1356,15 @@ loadRecentFolders();
 /* ---------- 한번에 3가지 순서 진행 ---------- */
 const FLOW=[{tab:'photo',label:'① 중복 사진 정리'},{tab:'video',label:'② 중복 동영상 정리'},{tab:'mover',label:'③ 동영상 모으기'}];
 let flowStep=-1;
+let flowMode=localStorage.getItem('flowMode')||'manual';
+function renderFlowMode(){
+  $('flowModeAuto').className=flowMode==='auto'?'primary':'';
+  $('flowModeManual').className=flowMode==='manual'?'primary':'';
+  $('flowModeInfo').textContent=flowMode==='auto'?'분석까지 자동 진행, 삭제·이동은 직접 판단':'단계마다 다음 버튼으로 진행';
+}
+$('flowModeAuto').onclick=()=>{flowMode='auto';localStorage.setItem('flowMode','auto');renderFlowMode();setStatus('오토 방식이에요. 폴더/파일을 고르면 ①→②→③ 분석까지 자동으로 진행해요.')};
+$('flowModeManual').onclick=()=>{flowMode='manual';localStorage.setItem('flowMode','manual');renderFlowMode();setStatus('메뉴얼 방식이에요. 단계마다 다음 버튼을 눌러 진행해요.')};
+renderFlowMode();
 function switchToTab(tab){document.querySelector('.tab[data-tab="'+tab+'"]').click()}
 function renderFlowBar(){
   const bar=$('flowBar');
@@ -1373,6 +1388,15 @@ async function runFlowStep(step){
     else if(tab==='mover')renderMover();
   }finally{$('flowNext').disabled=false}
   renderChips();renderFlowBar();
+  if(flowMode==='auto'&&step<2){
+    setStatus(FLOW[step].label+' 분석 완료. 오토로 다음 단계 진행해요...');
+    await runFlowStep(step+1);
+    return;
+  }
+  if(flowMode==='auto'&&step>=2){
+    setStatus('오토 분석 완료! ①② 탭에서 중복 리스트를 보고 삭제는 직접 판단하세요. ③ 모으기도 직접 눌러야 이동해요.');
+    return;
+  }
   setStatus(FLOW[step].label+' 단계예요. 확인하고 처리한 뒤 "다음 단계로"를 눌러주세요.');
 }
 async function startFlowWithEntries(all,label,handle){
@@ -1687,7 +1711,7 @@ window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,del
   addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
   trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,trashBulk,trashSelected:()=>trashSelected,
   APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,loadAppFileHandle,saveAppFileHandle,clearAppFileHandle,loadHandleLocationFlag,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,removeRecentFolder,clearRecentFolders,renderRecentFolders,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
-  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep,syncRemoved};
+  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep,flowMode:()=>flowMode,setFlowMode:m=>{flowMode=m;localStorage.setItem('flowMode',m);renderFlowMode()},syncRemoved};
 </script>
 </body>
 </html>
