@@ -151,7 +151,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <nav class="tabs">
 <button class="tab active" data-tab="photo">① 🖼 중복 사진 정리</button>
 <button class="tab" data-tab="video">② 🎞 중복 동영상 정리</button>
-<button class="tab" data-tab="mover">③ 🎬 동영상 모으기</button>
+<button class="tab" data-tab="mover">③ 📦 사진·동영상 모으기</button>
 </nav>
 
 <section class="card">
@@ -192,7 +192,8 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </section>
 
 <section class="card panel" id="panel-mover">
-<h2 style="margin-top:0">동영상 모으기</h2>
+<h2 style="margin-top:0">사진·동영상 모으기</h2>
+<div class="row"><span style="font-weight:800">모을 대상:</span><button id="moverModeVideo">🎬 동영상만</button><button id="moverModeAll">🖼🎬 사진+동영상</button><span class="status">여러 폴더를 ➕ 폴더 추가로 쌓아서 한 목적 폴더로 이동해요.</span></div>
 <p class="status" id="moverSummary">폴더를 고르면 동영상 목록이 나와요.</p>
 <div class="toolbar" id="moverToolbar">
 <button id="moverAll">전체 선택</button><button id="moverNone">선택 해제</button><button id="moverClear">목록 비우기</button>
@@ -285,7 +286,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.22.3';
+const APP_VERSION='2026.12.22.4';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -300,7 +301,10 @@ function ext(name){return name.split('.').pop().toLowerCase()}
 function isVideo(n){return VIDEO_EXT.has(ext(n))}
 function isPhoto(n){return PHOTO_EXT.has(ext(n))}
 function kindOf(tab){return tab==='photo'?'photo':'video'}
-function matchKind(name,tab){if(tab==='all')return isPhoto(name)||isVideo(name);return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
+let moverMode=localStorage.getItem('moverMode')||'video';
+function matchKind(name,tab){if(tab==='all')return isPhoto(name)||isVideo(name);if(tab==='mover')return moverMode==='all'?(isPhoto(name)||isVideo(name)):isVideo(name);return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
+function renderMoverMode(){const a=$('moverModeVideo'),b=$('moverModeAll');if(!a||!b)return;a.className=moverMode==='video'?'primary':'';b.className=moverMode==='all'?'primary':''}
+function setMoverMode(m){moverMode=m;localStorage.setItem('moverMode',m);renderMoverMode();setStatus(m==='all'?'사진+동영상 모으기예요. ➕ 폴더 추가로 여러 폴더를 쌓아주세요.':'동영상만 모으기예요.')}
 function fmtSize(n){if(n<1024)return n+'B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+u[i]}
 function fmtDur(s){if(!isFinite(s))return '?';s=Math.round(s);const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -829,7 +833,7 @@ function setMoverEntries(list,append){
 function renderMover(){
   const list=state.mover.entries;
   const sel=list.filter(e=>e.checked);
-  $('moverSummary').textContent=list.length?('동영상 '+list.length+'개 · 선택 '+sel.length+'개 · '+fmtSize(sel.reduce((n,e)=>n+e.file.size,0))):'폴더를 고르면 동영상 목록이 나와요.';
+  $('moverSummary').textContent=list.length?((moverMode==='all'?'사진·동영상 ':'동영상 ')+list.length+'개 · 선택 '+sel.length+'개 · '+fmtSize(sel.reduce((n,e)=>n+e.file.size,0))):'폴더를 고르면 목록이 나와요. 여러 폴더를 쌓을 수 있어요.';
   const el=$('moverList');el.innerHTML='';
   for(const e of list){
     const row=document.createElement('label');row.className='chk';
@@ -844,7 +848,7 @@ function renderMover(){
 function updateMoveBtn(){
   const n=state.mover.entries.filter(e=>e.checked).length;
   $('moveBtn').disabled=n===0;
-  $('moveBtn').textContent='선택한 동영상 모으기'+(n?' ('+n+'개)':'')+(n&&!state.mover.destHandle?' · 목적 폴더부터 고르기':'');
+  $('moveBtn').textContent='선택한 파일 모으기'+(n?' ('+n+'개)':'')+(n&&!state.mover.destHandle?' · 목적 폴더부터 고르기':'');
 }
 async function resolveTarget(dest,entry){
   const name=entry.name,size=entry.file.size;
@@ -1522,6 +1526,9 @@ drop.ondrop=async e=>{
 };
 
 /* mover buttons */
+$('moverModeVideo').onclick=()=>setMoverMode('video');
+$('moverModeAll').onclick=()=>setMoverMode('all');
+renderMoverMode();
 $('moverAll').onclick=()=>{state.mover.entries.forEach(e=>e.checked=true);renderMover()};
 $('moverNone').onclick=()=>{state.mover.entries.forEach(e=>e.checked=false);renderMover()};
 $('moverClear').onclick=()=>clearSources('mover');
