@@ -151,7 +151,8 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <nav class="tabs">
 <button class="tab active" data-tab="photo">① 🖼 중복 사진 정리</button>
 <button class="tab" data-tab="video">② 🎞 중복 동영상 정리</button>
-<button class="tab" data-tab="mover">③ 📦 사진·동영상 모으기</button>
+<button class="tab" data-tab="mover">③ 🎬 동영상 모으기</button>
+<button class="tab" data-tab="moveall">④ 📦 사진·동영상 모으기</button>
 </nav>
 
 <section class="card">
@@ -192,8 +193,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </section>
 
 <section class="card panel" id="panel-mover">
-<h2 style="margin-top:0">사진·동영상 모으기</h2>
-<div class="row"><span style="font-weight:800">모을 대상:</span><button id="moverModeVideo">🎬 동영상만</button><button id="moverModeAll">🖼🎬 사진+동영상</button><span class="status">여러 폴더를 ➕ 폴더 추가로 쌓아서 한 목적 폴더로 이동해요.</span></div>
+<h2 style="margin-top:0">동영상 모으기</h2>
 <p class="status" id="moverSummary">폴더를 고르면 동영상 목록이 나와요.</p>
 <div class="toolbar" id="moverToolbar">
 <button id="moverAll">전체 선택</button><button id="moverNone">선택 해제</button><button id="moverClear">목록 비우기</button>
@@ -207,6 +207,23 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <p class="status">복사가 끝난 뒤에만 원본을 지워요. 목적지에 같은 이름·같은 크기 파일이 있으면 내용(부분 해시)까지 같은지 확인한 뒤에만 복사를 생략해요. 내용이 다르면 이름(1)로 복사해요.</p>
 <p class="status" id="moveResult"></p>
 <div id="moverList"></div>
+</section>
+
+<section class="card panel" id="panel-moveall">
+<h2 style="margin-top:0">사진·동영상 모으기</h2>
+<p class="status" id="moveallSummary">여러 폴더를 ➕ 폴더 추가로 쌓으면 사진·동영상 목록이 나와요.</p>
+<div class="toolbar">
+<button id="moveallAll">전체 선택</button><button id="moveallNone">선택 해제</button><button id="moveallClear">목록 비우기</button>
+<div class="toolbarRow">
+<button id="pickDestAll">목적 폴더 고르기</button>
+<span id="destNameAll" class="sub">아직 안 골랐어요</span>
+<input type="text" id="destSubAll" value="모은 사진·동영상" aria-label="하위 폴더 이름">
+<button id="moveAllBtn" class="primary" disabled>선택한 파일 모으기</button>
+</div>
+</div>
+<p class="status">여러 폴더 안의 사진과 동영상을 한 목적 폴더로 이동해요. 복사가 끝난 뒤에만 원본을 지우고, 같은 이름 파일은 내용 확인 후 이름(1)로 구분해요.</p>
+<p class="status" id="moveAllResult"></p>
+<div id="moveallList"></div>
 </section>
 
 <section class="card panel active" id="panel-photo">
@@ -286,11 +303,12 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.22.4';
+const APP_VERSION='2026.12.22.5';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
   mover:{entries:[],destHandle:null,sources:[]},
+  moveall:{entries:[],destHandle:null,sources:[]},
   photo:{entries:[],groups:[],sources:[]},
   video:{entries:[],groups:[],sources:[]}
 };
@@ -301,10 +319,7 @@ function ext(name){return name.split('.').pop().toLowerCase()}
 function isVideo(n){return VIDEO_EXT.has(ext(n))}
 function isPhoto(n){return PHOTO_EXT.has(ext(n))}
 function kindOf(tab){return tab==='photo'?'photo':'video'}
-let moverMode=localStorage.getItem('moverMode')||'video';
-function matchKind(name,tab){if(tab==='all')return isPhoto(name)||isVideo(name);if(tab==='mover')return moverMode==='all'?(isPhoto(name)||isVideo(name)):isVideo(name);return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
-function renderMoverMode(){const a=$('moverModeVideo'),b=$('moverModeAll');if(!a||!b)return;a.className=moverMode==='video'?'primary':'';b.className=moverMode==='all'?'primary':''}
-function setMoverMode(m){moverMode=m;localStorage.setItem('moverMode',m);renderMoverMode();setStatus(m==='all'?'사진+동영상 모으기예요. ➕ 폴더 추가로 여러 폴더를 쌓아주세요.':'동영상만 모으기예요.')}
+function matchKind(name,tab){if(tab==='all'||tab==='moveall')return isPhoto(name)||isVideo(name);if(tab==='mover')return isVideo(name);return kindOf(tab)==='photo'?isPhoto(name):isVideo(name)}
 function fmtSize(n){if(n<1024)return n+'B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+u[i]}
 function fmtDur(s){if(!isFinite(s))return '?';s=Math.round(s);const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -471,7 +486,7 @@ function foldersOf(entries){
     names.add(seg.length>1?seg[0]:(currentDir?currentDir.name:'파일 선택'))}
   return[...names];
 }
-const TAB_LABEL={mover:'동영상 모으기',photo:'중복 사진 정리',video:'중복 동영상 삭제'};
+const TAB_LABEL={mover:'동영상 모으기',moveall:'사진·동영상 모으기',photo:'중복 사진 정리',video:'중복 동영상 삭제'};
 /* ---------- 여러 폴더 누적 (출처 단위) ---------- */
 function entryKey(e){return (e.sourceId||'')+'|'+(e.relPath||e.path)+'|'+e.file.size+'|'+e.file.lastModified}
 function uniqueSourceLabel(tab,base){
@@ -522,7 +537,7 @@ function renderChips(){
 }
 async function refreshTab(tab){
   renderChips();
-  if(tab==='mover'){renderMover();renderChips();return}
+  if(tab==='mover'||tab==='moveall'){renderMoveTab(tab);renderChips();return}
   if(!state[tab].entries.length){
     state[tab].groups=[];renderDup(tab);renderChips();return;
   }
@@ -551,7 +566,7 @@ async function addSourceEntries(tab,list,opts){
     const k=entryKey(e);
     if(seen.has(k))continue;
     seen.add(k);
-    if(tab==='mover'&&e.checked===undefined)e.checked=true;
+    if((tab==='mover'||tab==='moveall')&&e.checked===undefined)e.checked=true;
     state[tab].entries.push(e);added++;
   }
   if(!opts.defer)await refreshTab(tab);else renderChips();
@@ -830,26 +845,25 @@ function setMoverEntries(list,append){
   state.mover.entries=state.mover.entries.concat(fresh);
   renderMover();renderChips();
 }
-function renderMover(){
-  const list=state.mover.entries;
-  const sel=list.filter(e=>e.checked);
-  $('moverSummary').textContent=list.length?((moverMode==='all'?'사진·동영상 ':'동영상 ')+list.length+'개 · 선택 '+sel.length+'개 · '+fmtSize(sel.reduce((n,e)=>n+e.file.size,0))):'폴더를 고르면 목록이 나와요. 여러 폴더를 쌓을 수 있어요.';
-  const el=$('moverList');el.innerHTML='';
+const MOVE_UI={mover:{summary:'moverSummary',list:'moverList',btn:'moveBtn',label:'동영상'},moveall:{summary:'moveallSummary',list:'moveallList',btn:'moveAllBtn',label:'사진·동영상'}};
+function renderMoveTab(tab){
+  const ui=MOVE_UI[tab],list=state[tab].entries,sel=list.filter(e=>e.checked);
+  $(ui.summary).textContent=list.length?(ui.label+' '+list.length+'개 · 선택 '+sel.length+'개 · '+fmtSize(sel.reduce((n,e)=>n+e.file.size,0))):'여러 폴더를 ➕ 폴더 추가로 쌓으면 목록이 나와요.';
+  const el=$(ui.list);el.innerHTML='';
   for(const e of list){
     const row=document.createElement('label');row.className='chk';
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
-    cb.onchange=()=>{e.checked=cb.checked;renderMover()};
+    cb.onchange=()=>{e.checked=cb.checked;renderMoveTab(tab)};
     const meta=document.createElement('div');meta.className='meta';meta.style.flex='1';meta.style.minWidth='0';
     meta.innerHTML='<div class="name">'+escapeHtml(e.name)+(e.sourceLabel?' <span class="badge src">📁 '+escapeHtml(e.sourceLabel)+'</span>':'')+'</div><div class="sub">'+escapeHtml(e.path)+' · '+fmtSize(e.file.size)+(e.parentHandle?'':' · 파일만 열음(복사로 모으기, 원본 유지)')+'</div>';
     row.append(cb,meta);el.appendChild(row);
   }
-  updateMoveBtn();
+  const n=sel.length;
+  $(ui.btn).disabled=n===0;
+  $(ui.btn).textContent='선택한 파일 모으기'+(n?' ('+n+'개)':'')+(n&&!state[tab].destHandle?' · 목적 폴더부터 고르기':'');
 }
-function updateMoveBtn(){
-  const n=state.mover.entries.filter(e=>e.checked).length;
-  $('moveBtn').disabled=n===0;
-  $('moveBtn').textContent='선택한 파일 모으기'+(n?' ('+n+'개)':'')+(n&&!state.mover.destHandle?' · 목적 폴더부터 고르기':'');
-}
+function renderMover(){renderMoveTab('mover')}
+function updateMoveBtn(){renderMoveTab('mover')}
 async function resolveTarget(dest,entry){
   const name=entry.name,size=entry.file.size;
   const dot=name.lastIndexOf('.');const base=dot>0?name.slice(0,dot):name;const extPart=dot>0?name.slice(dot):'';
@@ -867,12 +881,13 @@ async function resolveTarget(dest,entry){
     candidate=base+' ('+i+')'+extPart;i++;
   }
 }
-async function moveVideos(destHandle,subName){
-  const targets=state.mover.entries.filter(e=>e.checked);
+async function moveVideos(destHandle,subName,tab){
+  tab=tab||'mover';
+  const targets=state[tab].entries.filter(e=>e.checked);
   if(!targets.length||!destHandle)return{moved:0,skippedCopy:0,failed:0,kept:0};
   // 권한은 클릭 시점(사용자 활성화가 살아 있을 때) 먼저 요청
   const okPerm=await requestReadWrite([destHandle,...targets.map(e=>e.parentHandle)]);
-  if(!okPerm){$('moveResult').textContent='이동 권한이 거부됐어요.';return{moved:0,skippedCopy:0,failed:targets.length,kept:0}}
+  if(!okPerm){$(tab==='moveall'?'moveAllResult':'moveResult').textContent='이동 권한이 거부됐어요.';return{moved:0,skippedCopy:0,failed:targets.length,kept:0}}
   let dest=destHandle;
   const sub=(subName||'').trim();
   if(sub)dest=await destHandle.getDirectoryHandle(sub,{create:true});
@@ -896,13 +911,13 @@ async function moveVideos(destHandle,subName){
     }catch(err){failed++;failures.push(e.name+': '+err.message)}
   }
   setProg(0,0);
-  syncRemoved('mover',state.mover.entries.filter(e=>e.moved));
-  state.mover.entries=state.mover.entries.filter(e=>!e.moved);
-  renderMover();renderChips();
+  syncRemoved(tab,state[tab].entries.filter(e=>e.moved));
+  state[tab].entries=state[tab].entries.filter(e=>!e.moved);
+  renderMoveTab(tab);renderChips();
   const summary='모으기 완료 · 이동 '+moved+'개'+(copied?' · 복사 '+copied+'개(원본 유지)':'')+(skippedCopy?' (이미 있어 복사 생략 '+skippedCopy+'개)':'')+(kept?' · 복사만 되고 원본 남음 '+kept+'개':'')+(failed?' · 실패 '+failed+'개':'');
-  $('moveResult').textContent=summary+(failures.length?'\n'+failures.join('\n'):'');
+  $(tab==='moveall'?'moveAllResult':'moveResult').textContent=summary+(failures.length?'\n'+failures.join('\n'):'');
   setStatus(summary);
-  addHistory({tab:TAB_LABEL.mover,action:'이동',folders:foldersOf(targets),fileCount:targets.length,
+  addHistory({tab:TAB_LABEL[tab],action:'이동',folders:foldersOf(targets),fileCount:targets.length,
     count:moved,size:movedSize,note:'목적지: '+destHandle.name+(sub?'/'+sub:'')+(skippedCopy?' · 복사 생략 '+skippedCopy+'개':'')});
   return{moved,copied,skippedCopy,failed,kept};
 }
@@ -1451,7 +1466,7 @@ document.querySelectorAll('.tab').forEach(btn=>{
     activeTab=btn.dataset.tab;
     document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
     document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+activeTab));
-    $('analyzeSel').textContent=activeTab==='mover'?'선택한 폴더 동영상 추가하기':'선택한 폴더 추가해서 분석';
+    $('analyzeSel').textContent=(activeTab==='mover'||activeTab==='moveall')?'선택한 폴더 추가하기':'선택한 폴더 추가해서 분석';
     renderChips();
     if(currentDir)await showFolderList(currentDir);
   };
@@ -1474,7 +1489,7 @@ async function pickAndAddFolder(){
 $('addFolder').onclick=pickAndAddFolder;
 $('pickFolder').onclick=pickAndAddFolder;
 $('pickFiles').onclick=()=>{
-  $('fileInput').accept=activeTab==='photo'?'image/*,.heic,.heif':'video/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg';
+  $('fileInput').accept=activeTab==='photo'?'image/*,.heic,.heif':activeTab==='moveall'?'image/*,video/*,.heic,.heif,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg':'video/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mpg,.mpeg';
   $('fileInput').click();
 };
 $('fileInput').onchange=async()=>{
@@ -1526,12 +1541,33 @@ drop.ondrop=async e=>{
 };
 
 /* mover buttons */
-$('moverModeVideo').onclick=()=>setMoverMode('video');
-$('moverModeAll').onclick=()=>setMoverMode('all');
-renderMoverMode();
 $('moverAll').onclick=()=>{state.mover.entries.forEach(e=>e.checked=true);renderMover()};
 $('moverNone').onclick=()=>{state.mover.entries.forEach(e=>e.checked=false);renderMover()};
 $('moverClear').onclick=()=>clearSources('mover');
+$('moveallAll').onclick=()=>{state.moveall.entries.forEach(e=>e.checked=true);renderMoveTab('moveall')};
+$('moveallNone').onclick=()=>{state.moveall.entries.forEach(e=>e.checked=false);renderMoveTab('moveall')};
+$('moveallClear').onclick=()=>clearSources('moveall');
+$('pickDestAll').onclick=async()=>{
+  if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
+  try{state.moveall.destHandle=await pickDirectory('dest');await rememberFolder(state.moveall.destHandle,'dest');$('destNameAll').textContent='목적 폴더: '+state.moveall.destHandle.name;renderMoveTab('moveall')}catch(e){}
+};
+$('moveAllBtn').onclick=async()=>{
+  const targets=state.moveall.entries.filter(e=>e.checked);
+  if(!targets.length)return;
+  if(!state.moveall.destHandle){
+    if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
+    try{state.moveall.destHandle=await pickDirectory('dest');await rememberFolder(state.moveall.destHandle,'dest');$('destNameAll').textContent='목적 폴더: '+state.moveall.destHandle.name;renderMoveTab('moveall')}
+    catch(e){setStatus('목적 폴더를 고르지 않아 취소했어요.');return}
+  }
+  const totalSize=targets.reduce((n,e)=>n+e.file.size,0);
+  const sub=$('destSubAll').value.trim();
+  const confirmed=await showConfirm('이동 최종 확인',
+    '<p><b>'+targets.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 목적지 <b>'+
+    escapeHtml(state.moveall.destHandle.name+(sub?'/'+sub:''))+'</b>(으)로 이동합니다. 폴더에서 연 파일은 복사 후 원본이 삭제되고, 파일만 연 파일은 복사로 모으고 원본이 남아요.</p>'+pathListHtml(targets),
+    '이동 실행');
+  if(!confirmed){setStatus('취소했어요. 아무것도 옮기지 않았어요.');return}
+  await moveVideos(state.moveall.destHandle,$('destSubAll').value,'moveall');
+};
 $('pickDest').onclick=async()=>{
   if(!window.showDirectoryPicker){alert('Chrome 또는 Edge에서 열어주세요.');return}
   try{state.mover.destHandle=await pickDirectory('dest');await rememberFolder(state.mover.destHandle,'dest');$('destName').textContent='목적 폴더: '+state.mover.destHandle.name;updateMoveBtn()}catch(e){}
