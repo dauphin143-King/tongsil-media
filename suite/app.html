@@ -319,7 +319,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.17';
+const APP_VERSION='2026.12.23.18';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1643,9 +1643,9 @@ async function fileToRawImage(RawImage,file){
   try{return await RawImage.fromBlob(file)}catch(e){}
   let bmp;
   try{bmp=await createImageBitmap(file)}catch(e){
-    await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
-    const jpg=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.85});
-    return RawImage.fromBlob(Array.isArray(jpg)?jpg[0]:jpg);
+    const {heicTo}=await import('https://cdn.jsdelivr.net/npm/heic-to@1.1.14/dist/heic-to.js');
+    const jpg=await heicTo({blob:file,type:'image/jpeg',quality:0.85});
+    return RawImage.fromBlob(jpg);
   }
   const scale=Math.min(1,640/Math.max(bmp.width,bmp.height));
   const canvas=document.createElement('canvas');
