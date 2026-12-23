@@ -300,10 +300,10 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </div></div>
 <input type="file" id="fileInput" multiple hidden>
 <script>
-const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
-const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
+const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
+const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.1';
+const APP_VERSION='2026.12.23.4';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -438,19 +438,32 @@ async function countKind(dirHandle,tab,depth){
   }}catch(e){}
   return n;
 }
+async function countBoth(dirHandle,depth){
+  depth=depth||0;if(depth>14)return{photo:0,video:0};
+  let photo=0,video=0;const dirs=[];
+  try{for await(const h of dirHandle.values()){
+    if(h.kind==='file'){if(isPhoto(h.name))photo++;else if(isVideo(h.name))video++}
+    else if(h.kind==='directory'&&!h.name.startsWith('_격리_')&&!h.name.startsWith('_휴지통_'))dirs.push(h);
+  }}catch(e){}
+  const subs=await mapLimit(dirs,4,h=>countBoth(h,depth+1));
+  for(const c of subs){photo+=c.photo;video+=c.video}
+  return{photo,video};
+}
 async function showFolderList(dirHandle){
   currentDir=dirHandle;folderRows=[];lastClick=-1;
   $('folderTools').style.display='flex';
   $('folderList').innerHTML='<p class="status">폴더 목록 읽는 중...</p>';
-  const dirs=[];let direct=0;
+  const dirs=[];let directPhoto=0,directVideo=0;
   try{for await(const h of dirHandle.values()){
     if(h.kind==='directory')dirs.push(h);
-    else if(h.kind==='file'&&matchKind(h.name,activeTab))direct++;
+    else if(h.kind==='file'){if(isPhoto(h.name))directPhoto++;else if(isVideo(h.name))directVideo++}
   }}catch(e){}
   dirs.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  const label=kindOf(activeTab)==='photo'?'사진':'동영상';
-  folderRows=[{handle:dirHandle,name:'이 폴더의 '+label,directOnly:true,count:direct,sel:direct>0}];
-  for(const h of dirs)folderRows.push({handle:h,name:h.name,count:await countKind(h,activeTab),sel:false});
+  const direct=activeTab==='photo'||activeTab==='moveall'?directPhoto:directVideo;
+  folderRows=[{handle:dirHandle,name:'이 폴더의 사진·동영상',directOnly:true,photo:directPhoto,video:directVideo,count:direct,sel:direct>0}];
+  const counts=await mapLimit(dirs,4,h=>countBoth(h));
+  dirs.forEach((h,i)=>folderRows.push({handle:h,name:h.name,photo:counts[i].photo,video:counts[i].video,
+    count:(activeTab==='photo'||activeTab==='moveall')?counts[i].photo:counts[i].video,sel:false}));
   renderFolderList();
 }
 function renderFolderList(){
@@ -458,7 +471,7 @@ function renderFolderList(){
   const label=kindOf(activeTab)==='photo'?'사진':'동영상';
   folderRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='folder'+(r.sel?' sel':'');
-    d.innerHTML='<span>'+(r.directOnly?'🎬 ':'📁 ')+escapeHtml(r.name)+'</span><span>'+label+' '+r.count+'개</span>';
+    d.innerHTML='<span>'+(r.directOnly?'🖼🎬 ':'📁 ')+escapeHtml(r.name)+'</span><span>🖼 사진 '+(r.photo||0)+'개 · 🎬 동영상 '+(r.video||0)+'개</span>';
     d.onclick=ev=>{
       if(ev.shiftKey&&lastClick>=0){const[a,b]=[Math.min(lastClick,i),Math.max(lastClick,i)];for(let j=a;j<=b;j++)folderRows[j].sel=true}
       else if(ev.ctrlKey||ev.metaKey)r.sel=!r.sel;
@@ -1750,7 +1763,25 @@ async function applyUpdate(handleOverride){
   }
 }
 $('versionLabel').textContent='v'+APP_VERSION;
-$('updateBtn').onclick=()=>checkUpdate(true);
+async function oneClickUpgrade(){
+  const btn=$('updateBtn');btn.disabled=true;btn.textContent='⬆ 업그레이드 확인 중...';
+  try{
+    const info=await checkUpdate(false);
+    if(!info){setStatus('업그레이드 확인에 실패했어요. 인터넷 연결을 확인해주세요.');return}
+    if(!info.updateAvailable){setStatus('최신 버전이에요. (v'+APP_VERSION+')');return}
+    btn.textContent='⬆ 새 버전 적용 중...';
+    setStatus('새 버전 '+info.latest+' 적용 중...');
+    const r=await applyUpdate();
+    if(r&&r.ok){setStatus('업그레이드 완료! 자동으로 다시 열어요.');setTimeout(()=>location.reload(),700)}
+    else{
+      // 위치를 골라야 하는 경우 등: 안내 창을 열어 한 번만 고르게 한다
+      $('updateBody').innerHTML='<p>새 버전 <b>'+escapeHtml(info.latest)+'</b> 적용을 마저 해주세요.</p><p class="status">설치된 app.html 위치를 한 번만 고르면 다음부터는 버튼 한 번으로 자동 적용돼요. 보통 <b>%USERPROFILE%\\TongsilMediaSuite\\app.html</b> 이에요.</p>';
+      $('updateApply').style.display='inline-block';
+      $('updateBack').classList.add('open');
+    }
+  }finally{btn.disabled=false;markUpdateBadge(!!pendingUpdate)}
+}
+$('updateBtn').onclick=oneClickUpgrade;
 $('updateClose').onclick=()=>$('updateBack').classList.remove('open');
 $('updateApply').onclick=()=>applyUpdate();
 $('updateResetHandle').onclick=async()=>{
@@ -1758,13 +1789,27 @@ $('updateResetHandle').onclick=async()=>{
   $('updateStatus').textContent='저장된 설치 파일 위치를 지웠어요. 업그레이드를 누르면 위치를 다시 고를 수 있어요. (%USERPROFILE%\\TongsilMediaSuite\\app.html)';
 };
 $('updateReload').onclick=()=>location.reload();
-setTimeout(()=>{checkUpdate(false)},800);
+setTimeout(async()=>{
+  const info=await checkUpdate(false);
+  if(info&&info.updateAvailable){
+    // 설치 위치가 저장돼 있고 권한이 이미 있으면 묻지 않고 자동 적용
+    try{
+      const handle=await loadAppFileHandle();
+      if(handle&&await loadHandleLocationFlag()==='userprofile-v1'&&handle.queryPermission&&await handle.queryPermission({mode:'readwrite'})==='granted'){
+        setStatus('새 버전 '+info.latest+' 자동 적용 중...');
+        const r=await applyUpdate();
+        if(r&&r.ok){setStatus('업그레이드 완료! 자동으로 다시 열어요.');setTimeout(()=>location.reload(),700);return}
+      }
+    }catch(e){}
+    setStatus('새 버전 '+info.latest+'이 있어요. ⬆ 업그레이드 버튼 한 번이면 자동 적용돼요.');
+  }
+},800);
 
 window.__suite={state,analyzePhotos,analyzeVideos,setMoverEntries,moveVideos,deleteChecked,deleteOne,selectAllDup,selectNoneDup,keepOnly,renderDup,hashFile,clearCache,partialHash,loadHistory,showConfirm,
   addSourceEntries,addFolderEntries,removeSource,clearSources,renderChips,refreshTab,
   trashList,renderTrash,openTrash,restoreTrashItem,purgeTrashItem,emptyTrash,trashBulk,trashSelected:()=>trashSelected,
   APP_VERSION,UPDATE_BASE,checkUpdate,applyUpdate,loadAppFileHandle,saveAppFileHandle,clearAppFileHandle,loadHandleLocationFlag,compareVersion,rememberFolder,loadRecentFolders,openRecentFolder,removeRecentFolder,clearRecentFolders,renderRecentFolders,pickDirectory,recentFolders:()=>recentFolderList,lastDirByPurpose,
-  switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep,flowMode:()=>flowMode,setFlowMode:m=>{flowMode=m;localStorage.setItem('flowMode',m);renderFlowMode()},syncRemoved};
+  oneClickUpgrade,switchTab:t=>document.querySelector('.tab[data-tab="'+t+'"]').click(),startFlowWithEntries,runFlowStep,flowStep:()=>flowStep,flowMode:()=>flowMode,setFlowMode:m=>{flowMode=m;localStorage.setItem('flowMode',m);renderFlowMode()},syncRemoved};
 </script>
 </body>
 </html>
