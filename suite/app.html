@@ -132,6 +132,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 .itemActions .state.on{color:#f9a8d4;text-shadow:0 0 10px rgba(233,30,156,.55)}
 @media(max-width:640px){.toolbar{top:236px}.item{flex-wrap:wrap}.itemActions{flex-direction:row;width:100%;align-items:center}.itemActions .state{margin-left:auto}h1{font-size:25px}.tab{font-size:14px;min-height:52px}.card{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.tabBadge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#e91e9c;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}.tabBadge:empty{display:none}
 </style>
 </head>
 <body>
@@ -150,10 +151,10 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </header>
 <main>
 <nav class="tabs">
-<button class="tab active" data-tab="photo">① 🖼 중복 사진 정리</button>
-<button class="tab" data-tab="video">② 🎞 중복 동영상 정리</button>
-<button class="tab" data-tab="mover">③ 🎬 동영상 모으기</button>
-<button class="tab" data-tab="moveall">④ 🖼 사진 모으기</button>
+<button class="tab active" data-tab="photo">① 🖼 중복 사진 정리 <span class="tabBadge" id="badge-photo"></span></button>
+<button class="tab" data-tab="video">② 🎞 중복 동영상 정리 <span class="tabBadge" id="badge-video"></span></button>
+<button class="tab" data-tab="mover">③ 🎬 동영상 모으기 <span class="tabBadge" id="badge-mover"></span></button>
+<button class="tab" data-tab="moveall">④ 🖼 사진 모으기 <span class="tabBadge" id="badge-moveall"></span></button>
 </nav>
 
 <section class="card">
@@ -319,7 +320,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.20';
+const APP_VERSION='2026.12.23.23';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -340,7 +341,12 @@ function fmtSize(n){if(n<1024)return n+'B';const u=['KB','MB','GB','TB'];let i=-
 function fmtDur(s){if(!isFinite(s))return '?';s=Math.round(s);const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setStatus(t){$('status').textContent=t}
-function setProg(done,total){const p=$('prog');if(!total){p.style.display='none';return}p.style.display='block';p.max=total;p.value=done}
+let progStart=0,progLabel='';
+function setProg(done,total){const p=$('prog');if(!total){p.style.display='none';progStart=0;return}p.style.display='block';p.max=total;p.value=done;
+  if(!progStart||done===0)progStart=Date.now();
+  const elapsed=(Date.now()-progStart)/1000;
+  const remain=done>0?elapsed/done*(total-done):0;
+  if(progLabel)setStatus(progLabel+' '+done+'/'+total+' · 지난 시간 '+fmtDur(elapsed)+(done>0?' · 남은 시간 약 '+fmtDur(remain):''));}
 let analysisSeq=0;
 function beginAnalysis(){const seq=++analysisSeq;$('cancelBtn').style.display='inline-block';return seq}
 function endAnalysis(seq){if(seq===analysisSeq)$('cancelBtn').style.display='none';setProg(0,0)}
@@ -1034,7 +1040,7 @@ async function analyzePhotos(list){
   state.photo.entries=list;state.photo.groups=[];
   if(!list.length){setStatus('사진이 없어요.');renderDup('photo');endAnalysis(seq);return}
   const t0=performance.now();
-  setStatus('사진 '+list.length+'장 분석 중...');
+  progLabel='사진 분석 중...';progStart=Date.now();setStatus('사진 '+list.length+'장 분석 중...');
   const{groups,inExact,cancelled:wasCancelled}=await exactGroups(list,seq);
   if(wasCancelled||cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
   const wantSimilar=$('simCheck').checked;
@@ -1075,7 +1081,7 @@ async function analyzeVideos(list){
   const seq=beginAnalysis();
   state.video.entries=list;state.video.groups=[];
   if(!list.length){setStatus('동영상이 없어요.');renderDup('video');endAnalysis(seq);return}
-  setStatus('동영상 '+list.length+'개 분석 중...');
+  progLabel='동영상 분석 중...';progStart=Date.now();setStatus('동영상 '+list.length+'개 분석 중...');
   const{groups,inExact,cancelled:wasCancelled}=await exactGroups(list,seq);
   if(wasCancelled||cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
   const rest=list.filter(e=>!inExact.has(e));
@@ -1103,7 +1109,14 @@ async function analyzeVideos(list){
   addHistory({tab:TAB_LABEL.video,action:'분석',folders:foldersOf(list),fileCount:list.length,groups:groups.length});
 }
 
-function renderDup(tab){
+function updateTabBadges(){
+  const set=(id,n)=>{const el=$(id);if(el)el.textContent=n?n:''};
+  set('badge-photo',state.photo.groups.reduce((a,g)=>a+g.items.filter(e=>e.checked).length,0));
+  set('badge-video',state.video.groups.reduce((a,g)=>a+g.items.filter(e=>e.checked).length,0));
+  set('badge-mover',state.mover.entries.filter(e=>e.checked).length);
+  set('badge-moveall',(state.moveall.entries||[]).filter(e=>e.checked).length);
+}
+function renderDup(tab){setTimeout(updateTabBadges,0);
   const groups=state[tab].groups;
   const exact=groups.filter(g=>g.type==='exact'),similar=groups.filter(g=>g.type==='similar');
   const dupCount=exact.reduce((n,g)=>n+g.items.length-1,0);
@@ -1938,8 +1951,10 @@ async function applyUpdate(handleOverride){
     try{cur=await (await handle.getFile()).text()}
     catch(e){throw new Error('고른 파일을 읽지 못해 덮어쓰지 않았어요. %USERPROFILE%\\TongsilMediaSuite\\app.html 을 다시 골라주세요.')}
     if(cur&&!cur.includes('<title>미디어 정리</title>')&&!cur.includes('<title>통실 미디어 정리</title>')){await clearAppFileHandle();throw new Error('고른 파일이 미디어 정리 앱이 아니에요. %USERPROFILE%\\TongsilMediaSuite\\app.html 을 골라주세요. 기존 파일은 건드리지 않았어요.')}
-    const writable=await handle.createWritable();
-    await writable.write(text);await writable.close();
+    const writable=await handle.createWritable({keepExistingData:true});
+    await writable.write({type:'write',position:0,data:text});
+    await writable.truncate(text.length);
+    await writable.close();
     // 쓴 파일을 다시 읽어 새 버전이 실제로 들어갔는지 확인
     try{const back=await (await handle.getFile()).text();
       if(!back.includes("APP_VERSION='"+(pendingUpdate?pendingUpdate.version:'')+"'")&&pendingUpdate)
@@ -1957,7 +1972,9 @@ async function applyUpdate(handleOverride){
   }
 }
 $('versionLabel').textContent='v'+APP_VERSION;
+let isUpgrading=false;
 async function oneClickUpgrade(){
+  if(isUpgrading)return;isUpgrading=true;
   const btn=$('updateBtn');btn.disabled=true;btn.textContent='⬆ 업그레이드 확인 중...';
   try{
     const info=await checkUpdate(false);
@@ -1966,14 +1983,14 @@ async function oneClickUpgrade(){
     btn.textContent='⬆ 새 버전 적용 중...';
     setStatus('새 버전 '+info.latest+' 적용 중...');
     const r=await applyUpdate();
-    if(r&&r.ok){setStatus('업그레이드 완료! 자동으로 다시 열어요.');setTimeout(()=>location.reload(),700)}
+    if(r&&r.ok){setStatus('업그레이드 완료! 자동으로 다시 열어요.');setTimeout(()=>location.reload(),2000)}
     else{
       // 위치를 골라야 하는 경우 등: 안내 창을 열어 한 번만 고르게 한다
       $('updateBody').innerHTML='<p>새 버전 <b>'+escapeHtml(info.latest)+'</b> 적용을 마저 해주세요.</p><p class="status">설치된 app.html 위치를 한 번만 고르면 다음부터는 버튼 한 번으로 자동 적용돼요. 보통 <b>%USERPROFILE%\\TongsilMediaSuite\\app.html</b> 이에요.</p>';
       $('updateApply').style.display='inline-block';
       $('updateBack').classList.add('open');
     }
-  }finally{btn.disabled=false;markUpdateBadge(!!pendingUpdate)}
+  }finally{isUpgrading=false;btn.disabled=false;markUpdateBadge(!!pendingUpdate)}
 }
 $('updateBtn').onclick=oneClickUpgrade;
 $('updatePickBtn').onclick=async()=>{
@@ -1998,19 +2015,6 @@ $('updateReload').onclick=()=>location.reload();
 setTimeout(async()=>{
   const info=await checkUpdate(false);
   if(info&&info.updateAvailable){
-    // 설치 위치가 저장돼 있고 권한이 이미 있으면 묻지 않고 자동 적용
-    try{
-      if(sessionStorage.getItem('autoUpgradeTried')===info.latest){
-        setStatus('새 버전 '+info.latest+' 적용을 시도했지만 버전이 안 바뀌었어요. 📍 설치 파일 지정으로 지금 실행 중인 app.html을 다시 골라주세요. (%USERPROFILE%\\TongsilMediaSuite\\app.html)');
-        return;
-      }
-      const handle=await loadAppFileHandle();
-      if(handle&&await loadHandleLocationFlag()==='userprofile-v1'&&handle.queryPermission&&await handle.queryPermission({mode:'readwrite'})==='granted'){
-        sessionStorage.setItem('autoUpgradeTried',info.latest);setStatus('새 버전 '+info.latest+' 자동 적용 중...');
-        const r=await applyUpdate();
-        if(r&&r.ok){setStatus('업그레이드 완료! 자동으로 다시 열어요.');setTimeout(()=>location.reload(),700);return}
-      }
-    }catch(e){}
     setStatus('새 버전 '+info.latest+'이 있어요. ⬆ 업그레이드 버튼 한 번이면 자동 적용돼요.');
   }
 },800);
