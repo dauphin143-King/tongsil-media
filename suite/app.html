@@ -47,8 +47,8 @@ main{max-width:1020px;margin:auto;padding:0 16px 48px}
 h2{letter-spacing:-.3px}
 .card h2{display:flex;align-items:center;gap:10px}
 .card h2::before{content:"";width:4px;height:22px;border-radius:4px;background:linear-gradient(180deg,var(--accent),var(--magenta));box-shadow:var(--glow-cyan);flex:none}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
-.tab{min-height:56px;border:1px solid var(--line);border-radius:16px;background:rgba(13,20,40,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:16px;font-weight:800;cursor:pointer;transition:border-color .18s,color .18s,box-shadow .18s,transform .18s}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:12px 0}
+.tab{min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:16px;background:rgba(13,20,40,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:15px;font-weight:800;cursor:pointer;transition:border-color .18s,color .18s,box-shadow .18s,transform .18s}
 .tab:hover{color:var(--text);border-color:var(--line-strong)}
 .tab.active{color:#fff;border-color:rgba(103,232,249,.75);
 background:linear-gradient(120deg,rgba(8,145,178,.55),rgba(37,99,235,.45) 55%,rgba(194,24,122,.45));
@@ -304,7 +304,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.6';
+const APP_VERSION='2026.12.23.8';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1437,7 +1437,13 @@ async function runFlowStep(step){
     return;
   }
   if(flowMode==='auto'&&step>=2){
-    setStatus('오토 분석 완료! ①② 탭에서 중복 리스트를 보고 삭제는 직접 판단하세요. ③ 모으기도 직접 눌러야 이동해요.');
+    setStatus('✅ 오토 완료! ①② 탭에서 중복 리스트를 보고 삭제는 직접 판단하세요. ③ 모으기도 직접 눌러야 이동해요.');
+    const done=document.createElement('div');done.id='autoDoneBanner';
+    done.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,20,.55);z-index:9999';
+    done.innerHTML='<div style="background:linear-gradient(135deg,#0e2a3a,#2a0e2e);border:2px solid #22d3ee;border-radius:20px;padding:34px 48px;text-align:center;box-shadow:0 0 44px rgba(34,211,238,.55)"><div style="font-size:44px;font-weight:900;color:#fff">✅ 완료</div><div style="color:#cbd5e1;margin-top:8px">오토 분석이 모두 끝났어요.<br>삭제·이동은 리스트를 보고 직접 판단하세요.</div><button id="autoDoneClose" class="primary" style="margin-top:18px;min-height:40px;padding:6px 26px">확인</button></div>';
+    document.body.appendChild(done);
+    done.querySelector('#autoDoneClose').onclick=()=>done.remove();
+    done.onclick=e=>{if(e.target===done)done.remove()};
     return;
   }
   setStatus(FLOW[step].label+' 단계예요. 확인하고 처리한 뒤 "다음 단계로"를 눌러주세요.');
