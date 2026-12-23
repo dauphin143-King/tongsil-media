@@ -304,7 +304,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.8';
+const APP_VERSION='2026.12.23.9';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1436,11 +1436,11 @@ async function runFlowStep(step){
     await runFlowStep(step+1);
     return;
   }
-  if(flowMode==='auto'&&step>=2){
-    setStatus('✅ 오토 완료! ①② 탭에서 중복 리스트를 보고 삭제는 직접 판단하세요. ③ 모으기도 직접 눌러야 이동해요.');
+  if(step>=2){
+    setStatus('✅ '+(flowMode==='auto'?'오토':'메뉴얼')+' 완료! ①② 탭에서 중복 리스트를 보고 삭제는 직접 판단하세요. ③ 모으기도 직접 눌러야 이동해요.');
     const done=document.createElement('div');done.id='autoDoneBanner';
     done.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,20,.55);z-index:9999';
-    done.innerHTML='<div style="background:linear-gradient(135deg,#0e2a3a,#2a0e2e);border:2px solid #22d3ee;border-radius:20px;padding:34px 48px;text-align:center;box-shadow:0 0 44px rgba(34,211,238,.55)"><div style="font-size:44px;font-weight:900;color:#fff">✅ 완료</div><div style="color:#cbd5e1;margin-top:8px">오토 분석이 모두 끝났어요.<br>삭제·이동은 리스트를 보고 직접 판단하세요.</div><button id="autoDoneClose" class="primary" style="margin-top:18px;min-height:40px;padding:6px 26px">확인</button></div>';
+    done.innerHTML='<div style="background:linear-gradient(135deg,#0e2a3a,#2a0e2e);border:2px solid #22d3ee;border-radius:20px;padding:34px 48px;text-align:center;box-shadow:0 0 44px rgba(34,211,238,.55)"><div style="font-size:44px;font-weight:900;color:#fff">✅ 완료</div><div style="color:#cbd5e1;margin-top:8px">분석이 모두 끝났어요.<br>삭제·이동은 리스트를 보고 직접 판단하세요.</div><button id="autoDoneClose" class="primary" style="margin-top:18px;min-height:40px;padding:6px 26px">확인</button></div>';
     document.body.appendChild(done);
     done.querySelector('#autoDoneClose').onclick=()=>done.remove();
     done.onclick=e=>{if(e.target===done)done.remove()};
