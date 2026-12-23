@@ -319,7 +319,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.18';
+const APP_VERSION='2026.12.23.19';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1639,6 +1639,12 @@ $('moveBtn').onclick=async()=>{
 $('simRange').oninput=()=>{$('simVal').textContent=$('simRange').value+'%'};
 $('simRange').onchange=async()=>{if(state.photo.entries.length&&$('simCheck').checked)await analyzePhotos(state.photo.entries)};
 let machineEntries=[];
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60),r=sec%60;return m?m+'분 '+r+'초':r+'초'}
+function progressText(label,i,total,start){
+  const elapsed=(Date.now()-start)/1000;
+  const remain=i>0?elapsed/i*(total-i):0;
+  return label+' '+(i+1)+'/'+total+' · 지난 시간 '+fmtDur(elapsed)+(i>0?' · 남은 시간 약 '+fmtDur(remain):'');
+}
 async function fileToRawImage(RawImage,file){
   try{return await RawImage.fromBlob(file)}catch(e){}
   let bmp;
@@ -1666,10 +1672,10 @@ $('machineBtn').onclick=async()=>{
     const classifier=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
     const labels=['industrial machinery or factory equipment','a machine or mechanical equipment','a pressure gauge or industrial instrument','a factory machine control panel or screen','metal machine parts','a person','nature or landscape','food','a building or room interior','an animal','a document or screenshot'];
     const threshold=Number($('machineRange').value)/100;
-    machineEntries=[];let machineErrors=0,lastMachineError='';
+    machineEntries=[];let machineErrors=0,lastMachineError='';const machineStart=Date.now();
     for(let i=0;i<list.length;i++){
       const e=list[i];
-      setStatus('기계·장비 선별 중... '+(i+1)+'/'+list.length);
+      setStatus(progressText('기계·장비 선별 중...',i,list.length,machineStart));
       try{
         const out=await classifier(await fileToRawImage(RawImage,e.file),labels);
         const score=out.filter(o=>/machin|gauge|instrument|control panel|metal/.test(o.label)).reduce((n,o)=>n+o.score,0);
@@ -1743,10 +1749,10 @@ $('growthBtn').onclick=async()=>{
     const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
     env.allowLocalModels=false;
     const classifier=await pipeline('image-classification','Xenova/vit-age-classifier');
-    growthEntries=[];
+    growthEntries=[];const growthStart=Date.now();
     for(let i=0;i<list.length;i++){
       const e=list[i];
-      setStatus('성장기 사진 분석 중... '+(i+1)+'/'+list.length);
+      setStatus(progressText('성장기 사진 분석 중...',i,list.length,growthStart));
       try{
         const out=await classifier(await fileToRawImage(RawImage,e.file));
         const top=out[0];
