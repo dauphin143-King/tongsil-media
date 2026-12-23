@@ -244,6 +244,21 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <div class="toolbarRow"><input type="text" id="photoConfirm" placeholder="삭제하려면 '삭제' 입력"><button id="photoDelete" class="danger" disabled>선택한 중복 사진 삭제</button><button id="photoCsv" disabled>목록 CSV 저장</button></div>
 </div>
 <p class="status">브라우저 앱은 Windows 실제 휴지통으로 보낼 수 없어서, 휴지통 보관은 각 파일이 있던 폴더 안 '_휴지통_날짜시간' 폴더에 보관해요. 격리도 같은 방식의 '_격리_날짜시간' 폴더예요. 예: 사진/_휴지통_20261219-2300/파일명. manifest.json에 원본 경로가 기록돼서 되돌리기 쉬워요. 완전히 지우려면 그 폴더를 탐색기에서 지우세요.</p>
+<div class="toolbar" style="margin-top:14px">
+<strong>🏭 기계·산업 장비 사진 선별</strong>
+<div class="toolbarRow"><button id="machineBtn" class="primary">기계·장비 사진 찾기</button>
+<label>기준 <b id="machineVal">55%</b></label><input type="range" id="machineRange" min="30" max="90" value="55" style="flex:1;min-width:120px">
+<button id="machineMove" disabled>선별한 사진 목적 폴더로 이동</button></div>
+<p class="status">처음 한 번은 AI 모델을 내려받아요(인터넷 필요, 사진은 PC 안에서만 처리). 찾은 사진은 아래 목록에 체크돼서 나오고, 위 처리 방식대로 격리/휴지통 보관하거나 목적 폴더로 이동할 수 있어요. 판단이 틀릴 수 있으니 이동·삭제 전에 눈으로 확인하세요.</p>
+</div>
+<div id="machineList"></div>
+<div class="toolbar" style="margin-top:14px">
+<strong>👶 유아부터 성장기 사진 모으기</strong>
+<div class="toolbarRow"><button id="growthBtn" class="primary">성장기 사진 찾기</button>
+<button id="growthMove" disabled>나이 구간 폴더로 이동</button></div>
+<p class="status">얼굴 나이 추정으로 유아 → 어린이 → 초등 → 청소년 → 성인 순으로 나눠 보여줘요. 처음 한 번은 AI 모델을 내려받아요(인터넷 필요, 사진은 PC 안에서만 처리). 나이 오차가 있을 수 있으니 이동 전에 확인하세요.</p>
+</div>
+<div id="growthList"></div>
 <div id="photoGroups"></div>
 </section>
 
@@ -304,7 +319,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.9';
+const APP_VERSION='2026.12.23.12';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1104,7 +1119,7 @@ function renderDup(tab){
     el.innerHTML='<p class="status">완전 중복은 없어요. 비슷함 '+similar.length+'묶음은 숨겨져 있어요.</p>';
   for(const g of visibleGroups.slice(0,150)){
     const box=document.createElement('div');box.className='group';
-    box.innerHTML='<h3>'+(g.type==='exact'?'🔁 완전 중복':'👀 비슷해요 (확인 필요)')+' · '+g.items.length+unit+'</h3>';
+    box.innerHTML='<h3>'+(g.type==='exact'?'🔁 완전 중복':g.type==='machine'?'🏭 기계·산업 장비 후보':'👀 비슷해요 (확인 필요)')+' · '+g.items.length+unit+'</h3>';
     for(const e of g.items){
       const row=document.createElement('div');row.className='item';
       const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
@@ -1623,6 +1638,155 @@ $('moveBtn').onclick=async()=>{
 /* dup buttons */
 $('simRange').oninput=()=>{$('simVal').textContent=$('simRange').value+'%'};
 $('simRange').onchange=async()=>{if(state.photo.entries.length&&$('simCheck').checked)await analyzePhotos(state.photo.entries)};
+let machineEntries=[];
+$('machineRange').oninput=()=>$('machineVal').textContent=$('machineRange').value+'%';
+$('machineBtn').onclick=async()=>{
+  const list=state.photo.entries;
+  if(!list.length){setStatus('먼저 사진 폴더를 골라주세요.');return}
+  const btn=$('machineBtn');btn.disabled=true;
+  try{
+    setStatus('AI 모델 준비 중... 처음 한 번은 내려받는 데 시간이 걸려요.');
+    const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+    env.allowLocalModels=false;
+    const classifier=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
+    const labels=['industrial machinery or factory equipment','a machine or mechanical equipment','a person','nature or landscape','food','a building or room interior','an animal','a document or screenshot'];
+    const threshold=Number($('machineRange').value)/100;
+    machineEntries=[];
+    for(let i=0;i<list.length;i++){
+      const e=list[i];
+      setStatus('기계·장비 선별 중... '+(i+1)+'/'+list.length);
+      try{
+        const url=URL.createObjectURL(e.file);
+        const out=await classifier(url,labels);
+        URL.revokeObjectURL(url);
+        const score=out.filter(o=>o.label.includes('machinery')||o.label.includes('machine')).reduce((n,o)=>n+o.score,0);
+        e.machineScore=score;
+        if(score>=threshold){e.checked=true;machineEntries.push(e)}
+      }catch(err){}
+    }
+    // 선별 결과를 중복 목록과 같은 삭제 흐름으로 처리할 수 있게 그룹으로 넣음
+    state.photo.groups=state.photo.groups.filter(g=>g.type!=='machine');
+    if(machineEntries.length)state.photo.groups.unshift({type:'machine',items:machineEntries,keeper:null});
+    renderDup('photo');renderMachineList();
+    $('machineMove').disabled=!machineEntries.length;
+    setStatus('🏭 기계·장비 후보 '+machineEntries.length+'장을 찾았어요. 체크를 확인하고 격리/휴지통 보관 또는 목적 폴더 이동을 고르세요.');
+  }catch(err){setStatus('선별 실패: '+err.message+' (인터넷 연결을 확인해주세요)')}
+  btn.disabled=false;
+};
+function renderMachineList(){
+  const el=$('machineList');el.innerHTML='';
+  if(!machineEntries.length)return;
+  const box=document.createElement('div');box.className='group';
+  box.innerHTML='<h3>🏭 기계·산업 장비 후보 · '+machineEntries.length+'장</h3>';
+  for(const e of machineEntries){
+    const row=document.createElement('div');row.className='item';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
+    cb.onchange=()=>{e.checked=cb.checked;renderDup('photo')};
+    const img=document.createElement('img');img.loading='lazy';if(e.meta&&e.meta.thumb)img.src=e.meta.thumb;
+    const meta=document.createElement('div');meta.className='meta';
+    meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">기계 확률 '+Math.round((e.machineScore||0)*100)+'%</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
+    row.append(cb,img,meta);box.appendChild(row);
+  }
+  el.appendChild(box);
+}
+$('machineMove').onclick=async()=>{
+  const targets=machineEntries.filter(e=>e.checked&&e.parentHandle);
+  if(!targets.length){setStatus('이동할 사진이 없어요. 폴더로 연 사진만 이동할 수 있어요.');return}
+  let dest;
+  try{dest=await pickDirectory('dest')}catch(e){return}
+  if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부됐어요.');return}
+  const ok=await showConfirm('기계·장비 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+' 폴더로 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
+  if(!ok)return;
+  let moved=0,failed=0;
+  for(const e of targets){
+    try{
+      let name=e.name;
+      try{await dest.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
+      const fh=await dest.getFileHandle(name,{create:true});
+      const w=await fh.createWritable();await w.write(e.file);await w.close();
+      await e.parentHandle.removeEntry(e.name);moved++;
+    }catch(err){failed++}
+  }
+  machineEntries=machineEntries.filter(e=>targets.includes(e)?false:true);
+  state.photo.entries=state.photo.entries.filter(e=>!targets.includes(e));
+  state.photo.groups=state.photo.groups.filter(g=>g.type!=='machine');
+  renderDup('photo');renderMachineList();
+  setStatus('🏭 이동 완료 '+moved+'장'+(failed?' · 실패 '+failed+'장':''));
+};
+let growthEntries=[];
+const AGE_BANDS=[['0-2','👶 유아 (0~2세)'],['3-9','🧒 어린이 (3~9세)'],['10-19','🎒 청소년 (10~19세)'],['20-29','🧑 20대'],['30-39','🧑 30대'],['40-49','🧑 40대'],['50-59','🧑 50대'],['60-69','🧓 60대'],['more than 70','🧓 70세 이상']];
+$('growthBtn').onclick=async()=>{
+  const list=state.photo.entries;
+  if(!list.length){setStatus('먼저 사진 폴더를 골라주세요.');return}
+  const btn=$('growthBtn');btn.disabled=true;
+  try{
+    setStatus('AI 모델 준비 중... 처음 한 번은 내려받는 데 시간이 걸려요.');
+    const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+    env.allowLocalModels=false;
+    const classifier=await pipeline('image-classification','Xenova/vit-age-classifier');
+    growthEntries=[];
+    for(let i=0;i<list.length;i++){
+      const e=list[i];
+      setStatus('성장기 사진 분석 중... '+(i+1)+'/'+list.length);
+      try{
+        const url=URL.createObjectURL(e.file);
+        const out=await classifier(url);
+        URL.revokeObjectURL(url);
+        const top=out[0];
+        e.ageBand=top.label;e.ageScore=top.score;e.checked=true;
+        growthEntries.push(e);
+      }catch(err){}
+    }
+    renderGrowthList();
+    $('growthMove').disabled=!growthEntries.length;
+    setStatus('👶 성장기 사진 '+growthEntries.length+'장을 나이 구간별로 나눴어요. 확인하고 이동하세요.');
+  }catch(err){setStatus('분석 실패: '+err.message+' (인터넷 연결을 확인해주세요)')}
+  btn.disabled=false;
+};
+function renderGrowthList(){
+  const el=$('growthList');el.innerHTML='';
+  for(const [band,label] of AGE_BANDS){
+    const items=growthEntries.filter(e=>e.ageBand===band);
+    if(!items.length)continue;
+    const box=document.createElement('div');box.className='group';
+    box.innerHTML='<h3>'+label+' · '+items.length+'장</h3>';
+    for(const e of items){
+      const row=document.createElement('div');row.className='item';
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
+      cb.onchange=()=>{e.checked=cb.checked};
+      const img=document.createElement('img');img.loading='lazy';if(e.meta&&e.meta.thumb)img.src=e.meta.thumb;
+      const meta=document.createElement('div');meta.className='meta';
+      meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">'+label+' '+Math.round((e.ageScore||0)*100)+'%</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
+      row.append(cb,img,meta);box.appendChild(row);
+    }
+    el.appendChild(box);
+  }
+}
+$('growthMove').onclick=async()=>{
+  const targets=growthEntries.filter(e=>e.checked&&e.parentHandle);
+  if(!targets.length){setStatus('이동할 사진이 없어요. 폴더로 연 사진만 이동할 수 있어요.');return}
+  let dest;
+  try{dest=await pickDirectory('dest')}catch(e){return}
+  if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부됐어요.');return}
+  const ok=await showConfirm('성장기 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+' 안에 나이 구간 폴더로 나눠 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
+  if(!ok)return;
+  let moved=0,failed=0;
+  for(const e of targets){
+    try{
+      const bandLabel=(AGE_BANDS.find(b=>b[0]===e.ageBand)||['','기타'])[1].replace(/^[^ ]+ /,'');
+      const sub=await dest.getDirectoryHandle(bandLabel,{create:true});
+      let name=e.name;
+      try{await sub.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
+      const fh=await sub.getFileHandle(name,{create:true});
+      const w=await fh.createWritable();await w.write(e.file);await w.close();
+      await e.parentHandle.removeEntry(e.name);moved++;
+    }catch(err){failed++}
+  }
+  growthEntries=growthEntries.filter(e=>!targets.includes(e));
+  state.photo.entries=state.photo.entries.filter(e=>!targets.includes(e));
+  renderGrowthList();renderDup('photo');
+  setStatus('👶 이동 완료 '+moved+'장'+(failed?' · 실패 '+failed+'장':''));
+};
 $('simCheck').onchange=async()=>{if(state.photo.entries.length)await analyzePhotos(state.photo.entries)};
 $('cancelBtn').onclick=()=>{analysisSeq++;$('cancelBtn').style.display='none';setProg(0,0);setStatus('분석을 취소했어요.')}
 for(const tab of ['photo','video']){
@@ -1813,9 +1977,13 @@ setTimeout(async()=>{
   if(info&&info.updateAvailable){
     // 설치 위치가 저장돼 있고 권한이 이미 있으면 묻지 않고 자동 적용
     try{
+      if(sessionStorage.getItem('autoUpgradeTried')===info.latest){
+        setStatus('새 버전 '+info.latest+' 적용을 시도했지만 버전이 안 바뀌었어요. 📍 설치 파일 지정으로 지금 실행 중인 app.html을 다시 골라주세요. (%USERPROFILE%\\TongsilMediaSuite\\app.html)');
+        return;
+      }
       const handle=await loadAppFileHandle();
       if(handle&&await loadHandleLocationFlag()==='userprofile-v1'&&handle.queryPermission&&await handle.queryPermission({mode:'readwrite'})==='granted'){
-        setStatus('새 버전 '+info.latest+' 자동 적용 중...');
+        sessionStorage.setItem('autoUpgradeTried',info.latest);setStatus('새 버전 '+info.latest+' 자동 적용 중...');
         const r=await applyUpdate();
         if(r&&r.ok){setStatus('업그레이드 완료! 자동으로 다시 열어요.');setTimeout(()=>location.reload(),700);return}
       }
