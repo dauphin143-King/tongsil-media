@@ -238,7 +238,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button id="photoSelectAll">전체 선택</button>
 <button id="photoSelectNone">전체 해제</button>
 <button id="photoToolbarDelete" class="danger" disabled>선택 삭제</button>
-<label><input type="checkbox" id="photoExactOnly"> 완전 중복만 보기</label>
+<label><input type="checkbox" id="photoExactOnly" checked> 완전 중복만 보기</label>
 <span class="selInfo" id="photoSelInfo">체크 0장 · 0B</span>
 <div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="photoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="photoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label></div>
 <div class="toolbarRow"><input type="text" id="photoConfirm" placeholder="삭제하려면 '삭제' 입력"><button id="photoDelete" class="danger" disabled>선택한 중복 사진 삭제</button><button id="photoCsv" disabled>목록 CSV 저장</button></div>
@@ -269,7 +269,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button id="videoSelectAll">전체 선택</button>
 <button id="videoSelectNone">전체 해제</button>
 <button id="videoToolbarDelete" class="danger" disabled>선택 삭제</button>
-<label><input type="checkbox" id="videoExactOnly"> 완전 중복만 보기</label>
+<label><input type="checkbox" id="videoExactOnly" checked> 완전 중복만 보기</label>
 <span class="selInfo" id="videoSelInfo">체크 0개 · 0B</span>
 <div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="videoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="videoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label></div>
 <div class="toolbarRow"><input type="text" id="videoConfirm" placeholder="삭제하려면 '삭제' 입력"><button id="videoDelete" class="danger" disabled>선택한 중복 동영상 삭제</button><button id="videoCsv" disabled>목록 CSV 저장</button></div>
@@ -319,7 +319,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.19';
+const APP_VERSION='2026.12.23.20';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
