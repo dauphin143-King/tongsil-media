@@ -303,7 +303,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mpg','mpeg']);
 const PHOTO_EXT=new Set(['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.22.6';
+const APP_VERSION='2026.12.23.1';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -419,12 +419,16 @@ async function hashFile(file,onProgress){
 /* ---------- folder collection ---------- */
 async function collectFromDir(dirHandle,basePath,out,tab,depth){
   depth=depth||0;if(depth>14)return;
+  const files=[],dirs=[];
   try{for await(const handle of dirHandle.values()){
     const path=basePath?basePath+'/'+handle.name:handle.name;
-    if(handle.kind==='file'&&matchKind(handle.name,tab)){
-      try{out.push({file:await handle.getFile(),path,parentHandle:dirHandle,name:handle.name})}catch(e){}
-    }else if(handle.kind==='directory'&&!handle.name.startsWith('_격리_')&&!handle.name.startsWith('_휴지통_'))await collectFromDir(handle,path,out,tab,depth+1);
+    if(handle.kind==='file'&&matchKind(handle.name,tab))files.push({handle,path});
+    else if(handle.kind==='directory'&&!handle.name.startsWith('_격리_')&&!handle.name.startsWith('_휴지통_'))dirs.push({handle,path});
   }}catch(e){}
+  await Promise.all([
+    mapLimit(files,16,async f=>{try{out.push({file:await f.handle.getFile(),path:f.path,parentHandle:dirHandle,name:f.handle.name})}catch(e){}}),
+    mapLimit(dirs,4,async d=>collectFromDir(d.handle,d.path,out,tab,depth+1))
+  ]);
 }
 async function countKind(dirHandle,tab,depth){
   depth=depth||0;if(depth>14)return 0;let n=0;
@@ -850,7 +854,7 @@ function renderMoveTab(tab){
   const ui=MOVE_UI[tab],list=state[tab].entries,sel=list.filter(e=>e.checked);
   $(ui.summary).textContent=list.length?(ui.label+' '+list.length+'개 · 선택 '+sel.length+'개 · '+fmtSize(sel.reduce((n,e)=>n+e.file.size,0))):'여러 폴더를 ➕ 폴더 추가로 쌓으면 목록이 나와요.';
   const el=$(ui.list);el.innerHTML='';
-  for(const e of list){
+  for(const e of list.slice(0,500)){
     const row=document.createElement('label');row.className='chk';
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
     cb.onchange=()=>{e.checked=cb.checked;renderMoveTab(tab)};
@@ -953,7 +957,8 @@ async function photoMeta(file){
     return meta;
   }catch(e){return{width:0,height:0,thumb:null,dhash:null}}
 }
-function hamming(a,b){let x=a^b,n=0;while(x){n+=Number(x&1n);x>>=1n}return n}
+function pop32(x){x=x-((x>>1)&0x55555555);x=(x&0x33333333)+((x>>2)&0x33333333);return((x+(x>>4))&0x0f0f0f0f)*0x01010101>>24}
+function hamming(a,b){const x=a^b;return pop32(Number(x&0xffffffffn))+pop32(Number((x>>32n)&0xffffffffn))}
 
 /* ---------- 중복 분석 공통 ---------- */
 async function exactGroups(entries,seq){
@@ -966,7 +971,7 @@ async function exactGroups(entries,seq){
   const needPartial=candidates.filter(e=>!e.partial&&!e.hash);
   if(needPartial.length){
     setStatus('1단계: 같은 크기 '+candidates.length+'개 부분 확인 중...');
-    await mapLimit(needPartial,4,async e=>{if(cancelled(seq))return;e.partial=await partialHash(e.file)});
+    await mapLimit(needPartial,8,async e=>{if(cancelled(seq))return;e.partial=await partialHash(e.file)});
   }
   if(cancelled(seq))return{groups:[],inExact:new Set(),cancelled:true};
   const byPartial=new Map();
@@ -975,7 +980,7 @@ async function exactGroups(entries,seq){
   const needFull=[...byPartial.values()].filter(g=>g.length>1).flat().filter(e=>!e.hash);
   if(needFull.length){
     setStatus('2단계: 후보 '+needFull.length+'개 전체 내용 확인 중...');
-    await mapLimit(needFull,4,async e=>{if(cancelled(seq))return;e.hash=await hashFile(e.file)});
+    await mapLimit(needFull,6,async e=>{if(cancelled(seq))return;e.hash=await hashFile(e.file)});
   }
   if(cancelled(seq))return{groups:[],inExact:new Set(),cancelled:true};
   const byHash=new Map();
@@ -1014,7 +1019,7 @@ async function analyzePhotos(list){
   const missing=needMeta.filter(e=>!e.meta);
   if(missing.length){
     setStatus((wantSimilar?'3단계: 비슷한 사진 확인용 ':'썸네일 ')+missing.length+'장 읽는 중...');
-    await mapLimit(missing,6,async e=>{if(cancelled(seq))return;e.meta=await photoMeta(e.file)});
+    await mapLimit(missing,10,async e=>{if(cancelled(seq))return;e.meta=await photoMeta(e.file)});
     cachePutMany(missing.filter(e=>e.meta).map(e=>[e,{...(cached.get(e)||{}),hash:e.hash,partial:e.partial,
       dhash:e.meta.dhash===null?null:e.meta.dhash.toString(),width:e.meta.width,height:e.meta.height,thumb:e.meta.thumb}]));
   }
@@ -1046,7 +1051,11 @@ async function analyzeVideos(list){
   if(wasCancelled||cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
   const rest=list.filter(e=>!inExact.has(e));
   setStatus('비슷한 동영상 확인 중...');
-  await mapLimit(rest,3,async e=>{if(cancelled(seq))return;e.meta=await videoMeta(e.file)});
+  const sorted=[...rest].sort((a,b)=>a.file.size-b.file.size);
+  const near=new Set();
+  for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length&&sorted[j].file.size<=sorted[i].file.size*1.053;j++){near.add(sorted[i]);near.add(sorted[j])}
+  await mapLimit([...near].filter(e=>!e.meta),6,async e=>{if(cancelled(seq))return;e.meta=await videoMeta(e.file)});
+  for(const e of rest)if(!e.meta)e.meta={duration:NaN,width:0,height:0,thumb:null};
   if(cancelled(seq)){setStatus('분석을 취소했어요.');endAnalysis(seq);return}
   const used=new Set();
   for(let i=0;i<rest.length;i++){
@@ -1059,7 +1068,7 @@ async function analyzeVideos(list){
     }
     if(g.length>1){groups.push({type:'similar',items:g});g.forEach(e=>used.add(e))}
   }
-  await mapLimit(groups.flatMap(g=>g.items).filter(e=>!e.meta),3,async e=>{e.meta=await videoMeta(e.file)});
+  await mapLimit(groups.flatMap(g=>g.items).filter(e=>!e.meta||!e.meta.thumb),6,async e=>{e.meta=await videoMeta(e.file)});
   for(const g of groups)pickKeeper(g,false);
   state.video.groups=groups;endAnalysis(seq);renderDup('video');
   addHistory({tab:TAB_LABEL.video,action:'분석',folders:foldersOf(list),fileCount:list.length,groups:groups.length});
@@ -1079,7 +1088,7 @@ function renderDup(tab){
   const visibleGroups=exactOnly?groups.filter(g=>g.type==='exact'):groups;
   if(exactOnly&&similar.length&&!visibleGroups.length)
     el.innerHTML='<p class="status">완전 중복은 없어요. 비슷함 '+similar.length+'묶음은 숨겨져 있어요.</p>';
-  for(const g of visibleGroups){
+  for(const g of visibleGroups.slice(0,150)){
     const box=document.createElement('div');box.className='group';
     box.innerHTML='<h3>'+(g.type==='exact'?'🔁 완전 중복':'👀 비슷해요 (확인 필요)')+' · '+g.items.length+unit+'</h3>';
     for(const e of g.items){
@@ -1109,6 +1118,7 @@ function renderDup(tab){
     }
     el.appendChild(box);
   }
+  if(visibleGroups.length>150){const more=document.createElement('p');more.className='status';more.textContent='묶음이 많아 처음 150개만 보여줘요. 전체 '+visibleGroups.length+'묶음 중 나머지는 완전 중복만 보기나 정리 후 다시 분석하면 보여요.';el.appendChild(more)}
   $(tab+'Csv').disabled=!groups.length;
   updateDeleteBtn(tab);
 }
