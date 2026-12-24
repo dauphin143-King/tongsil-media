@@ -47,6 +47,19 @@ main{max-width:1020px;margin:auto;padding:0 16px 48px}
 h2{letter-spacing:-.3px}
 .card h2{display:flex;align-items:center;gap:10px}
 .card h2::before{content:"";width:4px;height:22px;border-radius:4px;background:linear-gradient(180deg,var(--accent),var(--magenta));box-shadow:var(--glow-cyan);flex:none}
+.fnGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.fnGrid{grid-template-columns:1fr 1fr}}
+.fnCard{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(13,20,40,.6)}
+.fnCard.running{border-color:rgba(103,232,249,.9);box-shadow:var(--glow-cyan)}
+.fnTitle{font-size:19px;font-weight:900;color:#a5d8ff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fnTitle button{min-height:32px;padding:2px 10px;font-size:13px}
+.fnFolder{text-align:right;color:var(--muted);font-size:13px;margin:6px 0;word-break:break-all}
+.fnStatus{font-weight:800;margin:6px 0}
+.laser{height:10px;border-radius:999px;background:rgba(30,41,72,.8);overflow:hidden}
+.laser>div{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);box-shadow:0 0 14px rgba(34,211,238,.8);transition:width .3s}
+.fnTime{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-top:6px}
+.fnTime button,.fnBtns button{min-height:34px;padding:2px 12px;font-size:14px}
+.fnBtns{display:flex;gap:6px;margin-top:8px}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:12px 0}
 .tab{min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:16px;background:rgba(13,20,40,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:15px;font-weight:800;cursor:pointer;transition:border-color .18s,color .18s,box-shadow .18s,transform .18s}
 .tab:hover{color:var(--text);border-color:var(--line-strong)}
@@ -156,6 +169,8 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button class="tab" data-tab="mover">③ 🎬 동영상 모으기 <span class="tabBadge" id="badge-mover"></span></button>
 <button class="tab" data-tab="moveall">④ 🖼 사진 모으기 <span class="tabBadge" id="badge-moveall"></span></button>
 </nav>
+<section class="card"><div class="fnGrid" id="fnGrid"></div>
+<p class="status">각 기능마다 📁 폴더를 지정할 수 있어요. 중복 사진·동영상은 지정 폴더가 있으면 분석 후 체크된 중복을 그 폴더로 바로 이동해요(원본 하나는 그대로 남아요). 유아(0~2세)는 남아·여아를 구분하지 않고 '구분안됨'으로 모아요.</p></section>
 
 <section class="card">
 <div class="row">
@@ -320,7 +335,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.24.5';
+const APP_VERSION='2026.12.24.6';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -346,14 +361,14 @@ function setProg(done,total){const p=$('prog');if(!total){p.style.display='none'
   if(!progStart||done===0)progStart=Date.now();
   const elapsed=(Date.now()-progStart)/1000;
   const remain=done>0?elapsed/done*(total-done):0;
-  if(progLabel)setStatus(progLabel+' '+done+'/'+total+' · 지난 시간 '+fmtDur(elapsed)+(done>0?' · 남은 시간 약 '+fmtDur(remain):''));}
+  if(progLabel)setStatus(progLabel+' '+done+'/'+total+' · 지난 시간 '+fmtDur(elapsed)+(done>0?' · 남은 시간 약 '+fmtDur(remain):''));if(window.__fnProg)__fnProg(done,total,elapsed,remain);}
 let analysisSeq=0;
 function beginAnalysis(){const seq=++analysisSeq;$('cancelBtn').style.display='inline-block';return seq}
 function endAnalysis(seq){if(seq===analysisSeq)$('cancelBtn').style.display='none';setProg(0,0)}
 function cancelled(seq){return seq!==analysisSeq}
 async function mapLimit(items,limit,fn){
   let i=0,done=0;const out=new Array(items.length);
-  async function worker(){while(i<items.length){const idx=i++;out[idx]=await fn(items[idx],idx);done++;setProg(done,items.length)}}
+  async function worker(){while(i<items.length){await waitPause();const idx=i++;out[idx]=await fn(items[idx],idx);done++;setProg(done,items.length)}}
   await Promise.all(Array.from({length:Math.min(limit,items.length||1)},worker));
   return out;
 }
@@ -1669,7 +1684,7 @@ async function fileToRawImage(RawImage,file){
     const jpg=await heicTo({blob:file,type:'image/jpeg',quality:0.85});
     return RawImage.fromBlob(jpg);
   }
-  const scale=Math.min(1,640/Math.max(bmp.width,bmp.height));
+  const scale=Math.min(1,384/Math.max(bmp.width,bmp.height));
   const canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));
   canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);
@@ -1687,7 +1702,9 @@ async function clipClassify(list,labels,progressLabel){
   aiCancelled=false;
   for(let i=0;i<list.length;i++){
     if(aiCancelled)break;
+    await waitPause();if(aiCancelled)break;
     setStatus(progressText(progressLabel,i,list.length,start));
+    if(window.__fnProg)__fnProg(i,list.length,(Date.now()-start)/1000,i>0?(Date.now()-start)/1000/i*(list.length-i):0);
     try{const out=await classifier(await fileToRawImage(RawImage,list[i].file),labels);results.push({e:list[i],out})}catch(err){}
   }
   return results;
@@ -1729,7 +1746,7 @@ function renderDocList(){
 $('docMove').onclick=async()=>{
   const targets=docEntries.filter(e=>e.checked&&e.parentHandle);
   if(!targets.length){setStatus('이동할 사진이 없어요.');return}
-  let dest;try{dest=await pickDirectory('dest')}catch(e){return}
+  let dest=fnState.doc.folder;if(!dest){try{dest=await pickDirectory('dest')}catch(e){return}}
   if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부됐어요.');return}
   const ok=await showConfirm('문서 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+'로 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
   if(!ok)return;
@@ -1763,19 +1780,25 @@ $('growthBtn').onclick=async()=>{
     const clip=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
     const ageLabels=['a baby','a young child','a teenager','a person in their twenties','a person in their thirties','a person in their forties','a person in their fifties','a person in their sixties','an elderly person over seventy'];
     const ageBands=['0-2','3-9','10-19','20-29','30-39','40-49','50-59','60-69','more than 70'];
-    growthEntries=[];const growthStart=Date.now();
+    growthEntries=[];const growthStart=Date.now();aiCancelled=false;
     for(let i=0;i<list.length;i++){
+      if(aiCancelled)break;
+      await waitPause();if(aiCancelled)break;
       const e=list[i];
       setStatus(progressText('성장기 사진 분석 중...',i,list.length,growthStart));
+      if(window.__fnProg)__fnProg(i,list.length,(Date.now()-growthStart)/1000,i>0?(Date.now()-growthStart)/1000/i*(list.length-i):0);
       try{
-        const out=await clip(await fileToRawImage(RawImage,e.file),ageLabels);
-        const top=out[0];
+        const img=await fileToRawImage(RawImage,e.file);
+        const out=await clip(img,[...ageLabels,'a boy','a girl','a man','a woman']);
+        const ageOut=out.filter(o=>ageLabels.includes(o.label));
+        const top=ageOut[0];
         e.ageBand=ageBands[ageLabels.indexOf(top.label)];e.ageScore=top.score;e.checked=true;
-        try{const g=await clip(await fileToRawImage(RawImage,e.file),['a boy','a girl','a man','a woman']);
-          const boy=g.filter(o=>o.label==='a boy'||o.label==='a man').reduce((a,o)=>a+o.score,0);
-          const girl=g.filter(o=>o.label==='a girl'||o.label==='a woman').reduce((a,o)=>a+o.score,0);
+        if(e.ageBand==='0-2'){e.gender='구분안됨';e.genderScore=0}
+        else{
+          const boy=out.filter(o=>o.label==='a boy'||o.label==='a man').reduce((a,o)=>a+o.score,0);
+          const girl=out.filter(o=>o.label==='a girl'||o.label==='a woman').reduce((a,o)=>a+o.score,0);
           e.gender=boy>girl?'남아':'여아';e.genderScore=Math.max(boy,girl);
-        }catch(err){e.gender='구분안됨'}
+        }
         growthEntries.push(e);
       }catch(err){}
     }
@@ -1807,8 +1830,8 @@ function renderGrowthList(){
 $('growthMove').onclick=async()=>{
   const targets=growthEntries.filter(e=>e.checked&&e.parentHandle);
   if(!targets.length){setStatus('이동할 사진이 없어요. 폴더로 연 사진만 이동할 수 있어요.');return}
-  let dest;
-  try{dest=await pickDirectory('dest')}catch(e){return}
+  let dest=fnState.growth.folder;
+  if(!dest){try{dest=await pickDirectory('dest')}catch(e){return}}
   if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부됐어요.');return}
   const ok=await showConfirm('성장기 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+' 안에 나이 구간 폴더로 나눠 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
   if(!ok)return;
@@ -1841,6 +1864,90 @@ for(const tab of ['photo','video']){
   $(tab+'ToolbarDelete').onclick=()=>toolbarDelete(tab);
   $(tab+'ExactOnly').onchange=()=>renderDup(tab);
 }
+
+
+/* ---------- 6기능 카드 ---------- */
+let fnPaused=false,currentFn=null;
+async function waitPause(){while(fnPaused)await new Promise(r=>setTimeout(r,300))}
+const FN=[
+ {id:'photo',title:'① 중복 사진 정리',tab:'photo'},
+ {id:'video',title:'② 중복 동영상 정리',tab:'video'},
+ {id:'mover',title:'③ 동영상 모으기',tab:'mover'},
+ {id:'moveall',title:'④ 사진 모으기',tab:'moveall'},
+ {id:'doc',title:'📄 문서·간판 분리',tab:'photo'},
+ {id:'growth',title:'👶 성장기 모으기',tab:'photo'}];
+const fnState={};FN.forEach(f=>fnState[f.id]={folder:null,folderName:'미지정',running:false});
+function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(pn=>pn.classList.toggle('active',pn.id==='panel-'+tab));activeTab=tab}
+window.__fnProg=(done,total,elapsed,remain)=>{
+  if(!currentFn)return;const card=$('fn-'+currentFn);if(!card)return;
+  card.querySelector('.laser>div').style.width=(total?Math.round(done/total*100):0)+'%';
+  card.querySelector('.fnStatus').textContent='▶ 진행 중 '+done+'/'+total;
+  card.querySelector('.fnTimeText').textContent='지난 시간 '+fmtDur(elapsed)+(done>0?' · 남은 시간 약 '+fmtDur(remain):'');
+};
+async function moveCheckedDupToFolder(tab,dest){
+  const targets=state[tab].groups.flatMap(g=>g.items).filter(e=>e.checked&&e.parentHandle);
+  if(!targets.length)return 0;
+  if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부돼 지정 폴더로 이동하지 못했어요.');return 0}
+  let moved=0;
+  for(const e of targets){
+    try{let name=e.name;try{await dest.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
+      const fh=await dest.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(e.file);await w.close();
+      await e.parentHandle.removeEntry(e.name);moved++;setStatus('중복 지정 폴더로 이동 중... '+moved+'/'+targets.length);
+    }catch(err){}
+  }
+  state[tab].entries=state[tab].entries.filter(e=>!targets.includes(e));
+  state[tab].groups=state[tab].groups.map(g=>({...g,items:g.items.filter(e=>!targets.includes(e))})).filter(g=>g.items.length>1);
+  renderDup(tab);addHistory({tab:TAB_LABEL[tab],action:'중복 지정 폴더 이동',fileCount:moved});
+  return moved;
+}
+async function runFn(id){
+  const f=FN.find(x=>x.id===id);switchTab(f.tab);
+  currentFn=id;fnPaused=false;fnState[id].running=true;renderFnCards();
+  try{
+    if(id==='photo'){if(!state.photo.entries.length){setStatus('먼저 사진 폴더를 골라주세요.')}else{await analyzePhotos(state.photo.entries);
+      if(fnState.photo.folder){const n=await moveCheckedDupToFolder('photo',fnState.photo.folder);setStatus('✅ 중복 사진 '+n+'장을 지정 폴더('+fnState.photo.folderName+')로 이동했어요. 원본 하나는 그대로예요.')}}}
+    else if(id==='video'){if(!state.video.entries.length){setStatus('먼저 동영상 폴더를 골라주세요.')}else{await analyzeVideos(state.video.entries);
+      if(fnState.video.folder){const n=await moveCheckedDupToFolder('video',fnState.video.folder);setStatus('✅ 중복 동영상 '+n+'개를 지정 폴더('+fnState.video.folderName+')로 이동했어요. 원본 하나는 그대로예요.')}}}
+    else if(id==='mover'){if(fnState.mover.folder){state.mover.destHandle=fnState.mover.folder;$('destName').textContent='목적 폴더: '+fnState.mover.folderName;updateMoveBtn()}
+      if($('moveBtn').disabled)setStatus('폴더를 고르고 동영상을 선택한 뒤 다시 시작을 눌러주세요.');else await $('moveBtn').onclick()}
+    else if(id==='moveall'){if(fnState.moveall.folder){state.moveall.destHandle=fnState.moveall.folder;$('destNameAll').textContent='목적 폴더: '+fnState.moveall.folderName;renderMoveTab('moveall')}
+      if($('moveAllBtn').disabled)setStatus('폴더를 고르고 사진을 선택한 뒤 다시 시작을 눌러주세요.');else await $('moveAllBtn').onclick()}
+    else if(id==='doc'){await $('docBtn').onclick();
+      if(fnState.doc.folder&&docEntries.length){const targets=docEntries.filter(e=>e.checked&&e.parentHandle);
+        if(targets.length&&await requestReadWrite([fnState.doc.folder,...targets.map(e=>e.parentHandle)])){let moved=0;
+          for(const e of targets){try{let name=e.name;try{await fnState.doc.folder.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
+            const fh=await fnState.doc.folder.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(e.file);await w.close();
+            await e.parentHandle.removeEntry(e.name);moved++}catch(err){}}
+          docEntries=docEntries.filter(e=>!targets.includes(e));renderDocList();
+          setStatus('✅ 문서 사진 '+moved+'장을 지정 폴더로 이동했어요.')}}}
+    else if(id==='growth'){await $('growthBtn').onclick()}
+  }catch(err){setStatus('실패: '+err.message)}
+  fnState[id].running=false;currentFn=null;renderFnCards();
+}
+function renderFnCards(){
+  const grid=$('fnGrid');if(!grid)return;grid.innerHTML='';
+  for(const f of FN){
+    const st=fnState[f.id];const card=document.createElement('div');
+    card.className='fnCard'+(st.running?' running':'');card.id='fn-'+f.id;
+    card.innerHTML='<div class="fnTitle"><span>'+f.title+'</span><button data-act="folder">📁 폴더 지정</button></div>'+
+      '<div class="fnFolder">'+escapeHtml(st.folderName)+'</div>'+
+      '<div class="fnStatus">'+(st.running?'▶ 진행 중':'대기 중')+'</div>'+
+      '<div class="laser"><div></div></div>'+
+      '<div class="fnTime"><span class="fnTimeText"></span><span><button data-act="pause">⏸ 일시중단</button> <button data-act="stop">⏹ 멈춤</button></span></div>'+
+      '<div class="fnBtns"><button data-act="start" class="primary">▶ 시작</button></div>';
+    card.querySelector('[data-act=folder]').onclick=async()=>{
+      try{const dir=await pickDirectory('dest');st.folder=dir;st.folderName=dir.name;
+        if(f.id==='mover'){state.mover.destHandle=dir;$('destName').textContent='목적 폴더: '+dir.name;updateMoveBtn()}
+        if(f.id==='moveall'){state.moveall.destHandle=dir;$('destNameAll').textContent='목적 폴더: '+dir.name;renderMoveTab('moveall')}
+        renderFnCards();setStatus(f.title+' 폴더 지정: '+dir.name);
+      }catch(e){}};
+    card.querySelector('[data-act=start]').onclick=()=>runFn(f.id);
+    card.querySelector('[data-act=pause]').onclick=ev=>{fnPaused=!fnPaused;ev.target.textContent=fnPaused?'▶ 계속':'⏸ 일시중단';setStatus(fnPaused?'일시중단했어요.':'계속 진행해요.')};
+    card.querySelector('[data-act=stop]').onclick=()=>{fnPaused=false;aiCancelled=true;analysisSeq++;setProg(0,0);setStatus('멈췄어요.')};
+    grid.appendChild(card);
+  }
+}
+renderFnCards();
 
 /* ---------- 원클릭 업그레이드 ---------- */
 let pendingUpdate=null;
