@@ -191,7 +191,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </div>
 <div id="folderList"></div>
 <div class="row"><progress id="prog" value="0" max="100" style="display:none;flex:1"></progress><button id="cancelBtn" style="display:none">분석 취소</button></div>
-<p class="status" id="status"></p>
+<p class="status" id="status"></p><div id="stageLog" class="status" style="white-space:pre-line"></div>
 </section>
 
 <section class="card panel" id="panel-mover">
@@ -241,20 +241,20 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button id="photoToolbarDelete" class="danger" disabled>선택 삭제</button>
 <label><input type="checkbox" id="photoExactOnly" checked> 완전 중복만 보기</label>
 <span class="selInfo" id="photoSelInfo">체크 0장 · 0B</span>
-<div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="photoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="photoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label></div>
+<div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="photoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="photoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label> <label style="color:#ff5d8f;font-weight:700"><input type="radio" name="photoMode" value="permanent"> ⚠ 완전히 삭제 (복원 불가)</label></div>
 <div class="toolbarRow"><input type="text" id="photoConfirm" placeholder="삭제하려면 '삭제' 입력"><button id="photoDelete" class="danger" disabled>선택한 중복 사진 삭제</button><button id="photoCsv" disabled>목록 CSV 저장</button></div>
 </div>
 <p class="status">브라우저 앱은 Windows 실제 휴지통으로 보낼 수 없어서, 휴지통 보관은 각 파일이 있던 폴더 안 '_휴지통_날짜시간' 폴더에 보관해요. 격리도 같은 방식의 '_격리_날짜시간' 폴더예요. 예: 사진/_휴지통_20261219-2300/파일명. manifest.json에 원본 경로가 기록돼서 되돌리기 쉬워요. 완전히 지우려면 그 폴더를 탐색기에서 지우세요.</p>
+
 <div class="toolbar" style="margin-top:14px">
-<strong>🏭 기계·산업 장비 사진 선별</strong>
-<div class="toolbarRow"><button id="machineBtn" class="primary">기계·장비 사진 찾기</button>
-<label>기준 <b id="machineVal">35%</b></label><input type="range" id="machineRange" min="10" max="90" value="35" style="flex:1;min-width:120px">
-<button id="machineMove" disabled>선별한 사진 목적 폴더로 이동</button></div>
-<p class="status">처음 한 번은 AI 모델을 내려받아요(인터넷 필요, 사진은 PC 안에서만 처리). 찾은 사진은 아래 목록에 체크돼서 나오고, 위 처리 방식대로 격리/휴지통 보관하거나 목적 폴더로 이동할 수 있어요. 판단이 틀릴 수 있으니 이동·삭제 전에 눈으로 확인하세요.</p>
+<strong>📄 문서·간판 사진 분리</strong>
+<div class="toolbarRow"><button id="docBtn" class="primary">문서·간판 사진 찾기</button>
+<button id="docMove" disabled>문서 사진 목적 폴더로 이동</button><button id="aiStop">⏹ 분석 멈추기</button></div>
+<p class="status">글자가 많은 문서·간판·게시판 사진을 골라내요. 처음 한 번은 AI 모델을 내려받아요.</p>
 </div>
-<div id="machineList"></div>
+<div id="docList"></div>
 <div class="toolbar" style="margin-top:14px">
-<strong>👶 유아부터 성장기 사진 모으기</strong>
+<strong>👶 유아부터 성장기 사진 모으기 (남아·여아 분리)</strong>
 <div class="toolbarRow"><button id="growthBtn" class="primary">성장기 사진 찾기</button>
 <button id="growthMove" disabled>나이 구간 폴더로 이동</button></div>
 <p class="status">얼굴 나이 추정으로 유아 → 어린이 → 초등 → 청소년 → 성인 순으로 나눠 보여줘요. 처음 한 번은 AI 모델을 내려받아요(인터넷 필요, 사진은 PC 안에서만 처리). 나이 오차가 있을 수 있으니 이동 전에 확인하세요.</p>
@@ -272,7 +272,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 <button id="videoToolbarDelete" class="danger" disabled>선택 삭제</button>
 <label><input type="checkbox" id="videoExactOnly" checked> 완전 중복만 보기</label>
 <span class="selInfo" id="videoSelInfo">체크 0개 · 0B</span>
-<div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="videoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="videoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label></div>
+<div class="toolbarRow"><strong>처리 방식:</strong> <label><input type="radio" name="videoMode" value="trash"> 🗑 휴지통 보관 (앱 휴지통 폴더)</label> <label><input type="radio" name="videoMode" value="quarantine" checked> 📦 격리 폴더로 이동 (권장)</label> <label style="color:#ff5d8f;font-weight:700"><input type="radio" name="videoMode" value="permanent"> ⚠ 완전히 삭제 (복원 불가)</label></div>
 <div class="toolbarRow"><input type="text" id="videoConfirm" placeholder="삭제하려면 '삭제' 입력"><button id="videoDelete" class="danger" disabled>선택한 중복 동영상 삭제</button><button id="videoCsv" disabled>목록 CSV 저장</button></div>
 </div>
 <p class="status">브라우저 앱은 Windows 실제 휴지통으로 보낼 수 없어서, 휴지통 보관은 각 파일이 있던 폴더 안 '_휴지통_날짜시간' 폴더에 보관해요. 격리도 같은 방식의 '_격리_날짜시간' 폴더예요. 예: 사진/_휴지통_20261219-2300/파일명. manifest.json에 원본 경로가 기록돼서 되돌리기 쉬워요. 완전히 지우려면 그 폴더를 탐색기에서 지우세요.</p>
@@ -320,7 +320,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.23.23';
+const APP_VERSION='2026.12.24.5';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -340,7 +340,7 @@ function matchKind(name,tab){if(tab==='all')return isPhoto(name)||isVideo(name);
 function fmtSize(n){if(n<1024)return n+'B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:1)+u[i]}
 function fmtDur(s){if(!isFinite(s))return '?';s=Math.round(s);const m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+':':'')+String(m%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function setStatus(t){$('status').textContent=t}
+function setStatus(t){$('status').textContent=t;const el=$('stageLog');if(el)el.textContent=t?'▶ '+t:''}
 let progStart=0,progLabel='';
 function setProg(done,total){const p=$('prog');if(!total){p.style.display='none';progStart=0;return}p.style.display='block';p.max=total;p.value=done;
   if(!progStart||done===0)progStart=Date.now();
@@ -1237,16 +1237,17 @@ async function writeManifests(manifests){
 }
 async function performDelete(tab,targets,confirmTitle,confirmBody,okText){
   if(!targets.length)return{deleted:0,failed:0};
-  const mode=selectedMode(tab);const quarantine=true;const trash=mode==='trash';
+  const mode=selectedMode(tab);const trash=mode==='trash';const permanent=mode==='permanent';
   const okPerm=await requestReadWrite(targets.map(e=>e.parentHandle));
   if(!okPerm){setStatus('삭제 권한이 거부됐어요.');return{deleted:0,failed:targets.length}}
   const confirmed=await showConfirm(confirmTitle,confirmBody,okText);
   if(!confirmed){setStatus('취소했어요. 아무것도 지우지 않았어요.');return{deleted:0,failed:0,cancelled:true}}
   const qName=quarantineName(trash?'_휴지통_':'_격리_');const manifests=new Map();const trashRecords=[];
   let ok=0,fail=0,okSize=0;const failures=[];let doneCount=0;
-  setStatus((trash?'휴지통 보관':'격리 이동')+' 중... 0/'+targets.length);
+  setStatus((permanent?'완전 삭제':trash?'휴지통 보관':'격리 이동')+' 중... 0/'+targets.length);
   await mapLimit(targets,8,async e=>{
     try{
+      if(permanent){await e.parentHandle.removeEntry(e.name);e.deleted=true;ok++;okSize+=e.file.size;doneCount++;setStatus('완전 삭제 중... '+doneCount+'/'+targets.length);return}
       const kept=await quarantineOne(e,qName,manifests);
       trashRecords.push({time:new Date().toISOString(),tab:TAB_LABEL[tab],tabKey:tab,
         mode:trash?'휴지통':'격리',qFolder:qName,storedName:kept.storedName,
@@ -1254,7 +1255,7 @@ async function performDelete(tab,targets,confirmTitle,confirmBody,okText){
         qDir:kept.qDir,parentHandle:e.parentHandle});
       e.deleted=true;ok++;okSize+=e.file.size;
     }catch(err){fail++;failures.push(e.name+': '+err.message)}
-    doneCount++;setStatus((trash?'휴지통 보관':'격리 이동')+' 중... '+doneCount+'/'+targets.length);
+    doneCount++;setStatus((permanent?'완전 삭제':trash?'휴지통 보관':'격리 이동')+' 중... '+doneCount+'/'+targets.length);
   });
   if(manifests.size){try{await writeManifests(manifests)}catch(e){failures.push('manifest.json 기록 실패: '+e.message)}}
   if(trashRecords.length&&!await trashAdd(trashRecords))
@@ -1270,33 +1271,35 @@ async function performDelete(tab,targets,confirmTitle,confirmBody,okText){
   syncRemoved(tab,removedNow);
   $(tab+'Confirm').value='';
   renderDup(tab);renderChips();
-  const doneWord=(trash?'휴지통 보관 완료 · 휴지통 폴더: ':'격리 이동 완료 · 격리 폴더: ')+qName+' (각 파일이 있던 폴더 안)';
+  const doneWord=permanent?'완전 삭제 완료':(trash?'휴지통 보관 완료 · 휴지통 폴더: ':'격리 이동 완료 · 격리 폴더: ')+qName+' (각 파일이 있던 폴더 안)';
   setStatus(doneWord+' '+ok+'개'+(fail?' · 실패 '+fail+'개\n'+failures.join('\n'):''));
-  addHistory({tab:TAB_LABEL[tab],action:trash?'휴지통 보관':'격리',folders:foldersOf(targets),
+  addHistory({tab:TAB_LABEL[tab],action:mode==='permanent'?'완전 삭제':trash?'휴지통 보관':'격리',folders:foldersOf(targets),
     fileCount:targets.length,count:ok,size:okSize});
-  return{deleted:ok,failed:fail,quarantine};
+  return{deleted:ok,failed:fail,quarantine:permanent?null:qName,mode};
 }
 async function deleteChecked(tab){
   const targets=state[tab].groups.flatMap(g=>g.items).filter(e=>e.checked&&e.parentHandle);
   if(!targets.length)return{deleted:0,failed:0};
   const trash=selectedMode(tab)==='trash';
   const totalSize=targets.reduce((n,e)=>n+e.file.size,0);
-  const actionWord=trash?'휴지통 폴더에 보관':'격리 폴더로 이동';
+  const actionWord=selectedMode(tab)==='permanent'?'완전히 삭제 (복원 불가)':trash?'휴지통 폴더에 보관':'격리 폴더로 이동';
+  const permanent=selectedMode(tab)==='permanent';
   return performDelete(tab,targets,
-    (trash?'휴지통 보관':'격리 이동')+' 최종 확인',
-    '<p><b>'+targets.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 '+actionWord+'합니다.'+
-    ' 각 파일이 있던 폴더 안의 '+(trash?'_휴지통_날짜시간':'_격리_날짜시간')+' 폴더로 옮기고 manifest.json을 남겨요. 바로 지우지 않아요.</p>'+pathListHtml(targets),
-    trash?'휴지통에 보관':'격리로 이동');
+    (permanent?'⚠ 완전 삭제':trash?'휴지통 보관':'격리 이동')+' 최종 확인',
+    '<p><b>'+targets.length+'개 파일 · 총 '+fmtSize(totalSize)+'</b>을 '+actionWord+'합니다.</p>'+
+    (permanent?'<p style="color:#ff5d8f"><b>되돌릴 수 없어요.</b> 클라우드와 동기화된 폴더면 다른 기기에서도 사라질 수 있어요.</p>'
+      :'<p>각 파일이 있던 폴더 안의 '+(trash?'_휴지통_날짜시간':'_격리_날짜시간')+' 폴더로 옮기고 manifest.json을 남겨요. 바로 지우지 않아요.</p>')+pathListHtml(targets),
+    permanent?'완전히 삭제':trash?'휴지통에 보관':'격리로 이동');
 }
 async function deleteOne(tab,g,entry){
   if(!entry.parentHandle){setStatus('파일만 열어 삭제할 수 없어요. 폴더로 열어주세요.');return{deleted:0,failed:1}}
-  const trash=selectedMode(tab)==='trash';
+  const trash=selectedMode(tab)==='trash';const permanent=selectedMode(tab)==='permanent';
   const warn=entry===g.keeper?'<p><b>⚠ 남길 추천 파일입니다.</b> 이 파일을 지우면 같은 묶음의 다른 파일이 남습니다.</p>':'';
   return performDelete(tab,[entry],
-    '개별 '+(trash?'휴지통 보관':'격리 이동')+' 확인',
-    warn+'<p>이 파일 하나만 '+(trash?'휴지통 폴더에 보관':'격리 폴더로 이동')+'합니다. 바로 지우지 않고 manifest.json 기록이 남아요.</p>'+
+    '개별 '+(permanent?'⚠ 완전 삭제':trash?'휴지통 보관':'격리 이동')+' 확인',
+    warn+(permanent?'<p><b>1개 파일 · 총 '+fmtSize(entry.file.size)+'</b>을 완전히 삭제합니다.</p><p style="color:#ff5d8f"><b>되돌릴 수 없어요.</b> 클라우드와 동기화된 폴더면 다른 기기에서도 사라질 수 있어요.</p>':'<p>이 파일 하나만 '+(trash?'휴지통 폴더에 보관':'격리 폴더로 이동')+'합니다. 바로 지우지 않고 manifest.json 기록이 남아요.</p>')+
     '<ul><li>'+escapeHtml(entry.name)+'</li><li>'+escapeHtml(entry.path)+'</li><li>'+fmtSize(entry.file.size)+'</li></ul>',
-    trash?'휴지통에 보관':'격리로 이동');
+    permanent?'완전히 삭제':trash?'휴지통에 보관':'격리로 이동');
 }
 function saveCsv(tab){
   const rows=[['구분','이름','경로','크기(byte)','삭제선택']];
@@ -1673,67 +1676,62 @@ async function fileToRawImage(RawImage,file){
   const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',0.85));
   return RawImage.fromBlob(blob);
 }
-$('machineRange').oninput=()=>$('machineVal').textContent=$('machineRange').value+'%';
-$('machineBtn').onclick=async()=>{
+
+let docEntries=[];let aiCancelled=false;
+$('aiStop').onclick=()=>{aiCancelled=true;setStatus('분석을 멈췄어요.')};
+async function clipClassify(list,labels,progressLabel){
+  const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+  env.allowLocalModels=false;
+  const classifier=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
+  const start=Date.now();const results=[];
+  aiCancelled=false;
+  for(let i=0;i<list.length;i++){
+    if(aiCancelled)break;
+    setStatus(progressText(progressLabel,i,list.length,start));
+    try{const out=await classifier(await fileToRawImage(RawImage,list[i].file),labels);results.push({e:list[i],out})}catch(err){}
+  }
+  return results;
+}
+$('docBtn').onclick=async()=>{
   const list=state.photo.entries.length?state.photo.entries:(state.moveall.entries||[]);
   if(!list.length){setStatus('먼저 사진 폴더를 골라주세요.');return}
-  const btn=$('machineBtn');btn.disabled=true;
+  const btn=$('docBtn');btn.disabled=true;
   try{
     setStatus('AI 모델 준비 중... 처음 한 번은 내려받는 데 시간이 걸려요.');
-    const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
-    env.allowLocalModels=false;
-    const classifier=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
-    const labels=['industrial machinery or factory equipment','a machine or mechanical equipment','a pressure gauge or industrial instrument','a factory machine control panel or screen','metal machine parts','a person','nature or landscape','food','a building or room interior','an animal','a document or screenshot'];
-    const threshold=Number($('machineRange').value)/100;
-    machineEntries=[];let machineErrors=0,lastMachineError='';const machineStart=Date.now();
-    for(let i=0;i<list.length;i++){
-      const e=list[i];
-      setStatus(progressText('기계·장비 선별 중...',i,list.length,machineStart));
-      try{
-        const out=await classifier(await fileToRawImage(RawImage,e.file),labels);
-        const score=out.filter(o=>/machin|gauge|instrument|control panel|metal/.test(o.label)).reduce((n,o)=>n+o.score,0);
-        e.machineScore=score;
-        if(score>=threshold){e.checked=true;machineEntries.push(e)}
-      }catch(err){machineErrors++;lastMachineError=err.message}
+    const labels=['a document or paper with text','a signboard or notice board with text','a book page with text','a screenshot with text','a receipt or form with text','a poster or advertisement with text','a person portrait','nature or landscape','food','an animal'];
+    const results=await clipClassify(list,labels,'문서·간판 사진 분석 중...');
+    docEntries=[];
+    for(const {e,out} of results){
+      const score=out.filter(o=>labels.slice(0,6).includes(o.label)).reduce((a,o)=>a+o.score,0);
+      e.docScore=score;
+      if(score>=0.12){e.checked=true;docEntries.push(e)}
     }
-    if(machineErrors===list.length&&list.length){setStatus('선별 실패: 사진 '+list.length+'장을 모두 읽지 못했어요. '+lastMachineError);btn.disabled=false;return}
-    if(!machineEntries.length){
-      machineEntries=[...list].filter(e=>e.machineScore!==undefined).sort((a,b)=>b.machineScore-a.machineScore).slice(0,20);
-      machineEntries.forEach(e=>e.checked=false);
-      setStatus('기준을 넘는 사진이 없어 확률이 높은 순으로 20장을 보여줘요. 체크해서 처리하세요.');
-    }
-    // 선별 결과를 중복 목록과 같은 삭제 흐름으로 처리할 수 있게 그룹으로 넣음
-    state.photo.groups=state.photo.groups.filter(g=>g.type!=='machine');
-    if(machineEntries.length)state.photo.groups.unshift({type:'machine',items:machineEntries,keeper:null});
-    renderDup('photo');renderMachineList();
-    $('machineMove').disabled=!machineEntries.length;
-    setStatus('🏭 기계·장비 후보 '+machineEntries.length+'장을 찾았어요. 체크를 확인하고 격리/휴지통 보관 또는 목적 폴더 이동을 고르세요.');
-  }catch(err){setStatus('선별 실패: '+err.message+' (인터넷 연결을 확인해주세요)')}
+    renderDocList();$('docMove').disabled=!docEntries.length;
+    setStatus('📄 문서·간판 사진 '+docEntries.length+'장을 찾았어요. 확인하고 이동하세요.');
+  }catch(err){setStatus('분석 실패: '+err.message)}
   btn.disabled=false;
 };
-function renderMachineList(){
-  const el=$('machineList');el.innerHTML='';
-  if(!machineEntries.length)return;
+function renderDocList(){
+  const el=$('docList');el.innerHTML='';
+  if(!docEntries.length)return;
   const box=document.createElement('div');box.className='group';
-  box.innerHTML='<h3>🏭 기계·산업 장비 후보 · '+machineEntries.length+'장</h3>';
-  for(const e of machineEntries){
+  box.innerHTML='<h3>📄 문서·간판 후보 · '+docEntries.length+'장</h3>';
+  for(const e of docEntries){
     const row=document.createElement('div');row.className='item';
-    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
-    cb.onchange=()=>{e.checked=cb.checked;renderDup('photo')};
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;cb.onchange=()=>{e.checked=cb.checked};
     const img=document.createElement('img');img.loading='lazy';if(e.meta&&e.meta.thumb)img.src=e.meta.thumb;
     const meta=document.createElement('div');meta.className='meta';
-    meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">기계 확률 '+Math.round((e.machineScore||0)*100)+'%</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
+    meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">문서 '+Math.round((e.docScore||0)*100)+'%</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
     row.append(cb,img,meta);box.appendChild(row);
   }
   el.appendChild(box);
 }
-$('machineMove').onclick=async()=>{
-  const targets=machineEntries.filter(e=>e.checked&&e.parentHandle);
-  if(!targets.length){setStatus('이동할 사진이 없어요. 폴더로 연 사진만 이동할 수 있어요.');return}
-  let dest;
-  try{dest=await pickDirectory('dest')}catch(e){return}
+$('docMove').onclick=async()=>{
+  const targets=docEntries.filter(e=>e.checked&&e.parentHandle);
+  if(!targets.length){setStatus('이동할 사진이 없어요.');return}
+  let dest;try{dest=await pickDirectory('dest')}catch(e){return}
   if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부됐어요.');return}
-  const ok=await showConfirm('기계·장비 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+' 폴더로 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
+  const ok=await showConfirm('문서 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+'로 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
   if(!ok)return;
   let moved=0,failed=0;
   for(const e of targets){
@@ -1743,14 +1741,15 @@ $('machineMove').onclick=async()=>{
       const fh=await dest.getFileHandle(name,{create:true});
       const w=await fh.createWritable();await w.write(e.file);await w.close();
       await e.parentHandle.removeEntry(e.name);moved++;
+      setStatus('문서 사진 이동 중... '+moved+'/'+targets.length);
     }catch(err){failed++}
   }
-  machineEntries=machineEntries.filter(e=>targets.includes(e)?false:true);
+  docEntries=docEntries.filter(e=>!targets.includes(e));
   state.photo.entries=state.photo.entries.filter(e=>!targets.includes(e));
-  state.photo.groups=state.photo.groups.filter(g=>g.type!=='machine');
-  renderDup('photo');renderMachineList();
-  setStatus('🏭 이동 완료 '+moved+'장'+(failed?' · 실패 '+failed+'장':''));
+  renderDocList();renderDup('photo');
+  setStatus('📄 이동 완료 '+moved+'장'+(failed?' · 실패 '+failed+'장':''));
 };
+
 let growthEntries=[];
 const AGE_BANDS=[['0-2','👶 유아 (0~2세)'],['3-9','🧒 어린이 (3~9세)'],['10-19','🎒 청소년 (10~19세)'],['20-29','🧑 20대'],['30-39','🧑 30대'],['40-49','🧑 40대'],['50-59','🧑 50대'],['60-69','🧓 60대'],['more than 70','🧓 70세 이상']];
 $('growthBtn').onclick=async()=>{
@@ -1761,15 +1760,22 @@ $('growthBtn').onclick=async()=>{
     setStatus('AI 모델 준비 중... 처음 한 번은 내려받는 데 시간이 걸려요.');
     const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
     env.allowLocalModels=false;
-    const classifier=await pipeline('image-classification','Xenova/vit-age-classifier');
+    const clip=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
+    const ageLabels=['a baby','a young child','a teenager','a person in their twenties','a person in their thirties','a person in their forties','a person in their fifties','a person in their sixties','an elderly person over seventy'];
+    const ageBands=['0-2','3-9','10-19','20-29','30-39','40-49','50-59','60-69','more than 70'];
     growthEntries=[];const growthStart=Date.now();
     for(let i=0;i<list.length;i++){
       const e=list[i];
       setStatus(progressText('성장기 사진 분석 중...',i,list.length,growthStart));
       try{
-        const out=await classifier(await fileToRawImage(RawImage,e.file));
+        const out=await clip(await fileToRawImage(RawImage,e.file),ageLabels);
         const top=out[0];
-        e.ageBand=top.label;e.ageScore=top.score;e.checked=true;
+        e.ageBand=ageBands[ageLabels.indexOf(top.label)];e.ageScore=top.score;e.checked=true;
+        try{const g=await clip(await fileToRawImage(RawImage,e.file),['a boy','a girl','a man','a woman']);
+          const boy=g.filter(o=>o.label==='a boy'||o.label==='a man').reduce((a,o)=>a+o.score,0);
+          const girl=g.filter(o=>o.label==='a girl'||o.label==='a woman').reduce((a,o)=>a+o.score,0);
+          e.gender=boy>girl?'남아':'여아';e.genderScore=Math.max(boy,girl);
+        }catch(err){e.gender='구분안됨'}
         growthEntries.push(e);
       }catch(err){}
     }
@@ -1792,7 +1798,7 @@ function renderGrowthList(){
       cb.onchange=()=>{e.checked=cb.checked};
       const img=document.createElement('img');img.loading='lazy';if(e.meta&&e.meta.thumb)img.src=e.meta.thumb;
       const meta=document.createElement('div');meta.className='meta';
-      meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">'+label+' '+Math.round((e.ageScore||0)*100)+'%</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
+      meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">'+label+' '+Math.round((e.ageScore||0)*100)+'%</span> <span class="badge">'+(e.gender||'')+'</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
       row.append(cb,img,meta);box.appendChild(row);
     }
     el.appendChild(box);
@@ -1810,7 +1816,8 @@ $('growthMove').onclick=async()=>{
   for(const e of targets){
     try{
       const bandLabel=(AGE_BANDS.find(b=>b[0]===e.ageBand)||['','기타'])[1].replace(/^[^ ]+ /,'');
-      const sub=await dest.getDirectoryHandle(bandLabel,{create:true});
+      const genderDir=await dest.getDirectoryHandle(e.gender||'구분안됨',{create:true});
+      const sub=await genderDir.getDirectoryHandle(bandLabel,{create:true});
       let name=e.name;
       try{await sub.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
       const fh=await sub.getFileHandle(name,{create:true});
