@@ -26,13 +26,13 @@ background-attachment:fixed}
 ::-webkit-scrollbar-track{background:#070b18}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#155e75,#7e1d63);border-radius:14px;border:2px solid #070b18}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#0891b2,#c2187a)}
-header{position:sticky;top:0;z-index:40;padding:16px 16px 10px;max-width:1020px;margin:auto;
+header{position:sticky;top:0;z-index:40;padding:8px 16px 6px;max-width:1020px;margin:auto;
 background:linear-gradient(180deg,rgba(5,7,15,.92),rgba(5,7,15,.78));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
 border-bottom:1px solid var(--line)}
 .headerRow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
 .headerText{min-width:0;flex:1}
 .updateBox{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:center}
-#updateBtn{min-height:50px;padding:0 20px;font-size:16px;font-weight:900;border-radius:14px;
+#updateBtn{min-height:38px;padding:0 20px;font-size:16px;font-weight:900;border-radius:14px;
 background:linear-gradient(120deg,#22d3ee,#818cf8 60%,#e91e9c);color:#fff;border-color:rgba(165,243,252,.85);
 box-shadow:0 0 22px rgba(34,211,238,.45),0 0 22px rgba(233,30,156,.28);text-shadow:0 1px 8px rgba(0,0,0,.45)}
 #updateBtn:hover:not(:disabled){box-shadow:0 0 34px rgba(34,211,238,.65),0 0 34px rgba(233,30,156,.45);border-color:#fff}
@@ -40,34 +40,34 @@ box-shadow:0 0 22px rgba(34,211,238,.45),0 0 22px rgba(233,30,156,.28);text-shad
 @keyframes updatePulse{0%,100%{box-shadow:0 0 18px rgba(233,30,156,.5)}50%{box-shadow:0 0 40px rgba(233,30,156,.95),0 0 26px rgba(34,211,238,.6)}}
 .versionLabel{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.2px}
 @media(max-width:640px){.headerRow{flex-direction:column}.updateBox{align-self:stretch}#updateBtn{width:100%}}
-h1{margin:0;font-size:30px;letter-spacing:-.5px}
+h1{margin:0;font-size:22px;letter-spacing:-.5px}
 h1 .grad{background:linear-gradient(92deg,#67e8f9 0%,#22d3ee 34%,#818cf8 68%,#f472b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(34,211,238,.35))}
 header p{color:var(--muted);line-height:1.6;margin:8px 0 2px}
 main{max-width:1020px;margin:auto;padding:0 16px 48px}
 h2{letter-spacing:-.3px}
 .card h2{display:flex;align-items:center;gap:10px}
 .card h2::before{content:"";width:4px;height:22px;border-radius:14px;background:linear-gradient(180deg,var(--accent),var(--magenta));box-shadow:var(--glow-cyan);flex:none}
-.fnGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fnGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 @media(max-width:760px){.fnGrid{grid-template-columns:1fr 1fr}}
-.fnCard{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(13,20,40,.6)}
+.fnCard{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(13,20,40,.6)}
 .fnCard.running{border-color:#a5f3fc;background:linear-gradient(150deg,rgba(8,145,178,.55),rgba(37,99,235,.45) 55%,rgba(194,24,122,.45));box-shadow:0 0 42px rgba(34,211,238,.65),0 0 70px rgba(233,30,156,.35),inset 0 0 34px rgba(103,232,249,.35)}
-.fnTitle{font-size:19px;font-weight:900;color:#a5d8ff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fnTitle{font-size:16px;font-weight:900;color:#a5d8ff;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fnTitle button{min-height:32px;padding:2px 10px;font-size:13px}
 .fnFolder{text-align:right;color:var(--muted);font-size:13px;margin:6px 0;word-break:break-all}
 .fnStatus{font-weight:800;margin:6px 0}
-.laser{height:10px;border-radius:14px;background:rgba(30,41,72,.8);overflow:hidden}
+.laser{height:7px;border-radius:14px;background:rgba(30,41,72,.8);overflow:hidden}
 .laser>div{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);box-shadow:0 0 14px rgba(34,211,238,.8);transition:width .3s}
 .fnTime{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-top:6px}
 .fnTime button,.fnBtns button{min-height:34px;padding:2px 12px;font-size:14px}
 .fnBtns{display:flex;gap:6px;margin-top:8px}
-.fnPick{width:100%;padding:14px;font-size:16px;margin:12px 0 6px;background:rgba(8,145,178,.25)}
-.fnSel{color:var(--muted);font-size:13px;text-align:right;margin-bottom:10px;word-break:break-all}
-.fnStart{width:100%;padding:14px;font-size:18px;font-weight:900}
-.modeRow{display:flex;gap:10px;margin-bottom:12px}.modeRow button{flex:1;padding:14px;font-size:16px;font-weight:900}
-.setBox{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(13,20,40,.6)}
+.fnPick{width:100%;padding:8px;font-size:14px;margin:8px 0 4px;background:rgba(8,145,178,.25)}
+.fnSel{color:var(--muted);font-size:12px;text-align:right;margin-bottom:6px;word-break:break-all}
+.fnStart{width:100%;padding:8px;font-size:15px;font-weight:900}
+.modeRow{display:flex;gap:8px;margin-bottom:10px}.modeRow button{flex:1;padding:9px;font-size:14px;font-weight:900}
+.setBox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:rgba(13,20,40,.6)}
 .setBox h3{margin:0 0 10px;color:#a5d8ff;font-size:17px}
 .setLine{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.setLine label{border:1px solid rgba(103,232,249,.35);border-radius:14px;padding:10px 14px;background:rgba(30,41,72,.55);cursor:pointer}
+.setLine label{border:1px solid rgba(103,232,249,.35);border-radius:14px;padding:6px 10px;background:rgba(30,41,72,.55);cursor:pointer}
 .setLine label:has(input:checked){border-color:rgba(103,232,249,.9);box-shadow:var(--glow-cyan)}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:12px 0}
 .tab{min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(13,20,40,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:15px;font-weight:800;cursor:pointer;transition:border-color .18s,color .18s,box-shadow .18s,transform .18s}
@@ -76,9 +76,9 @@ h2{letter-spacing:-.3px}
 background:linear-gradient(120deg,rgba(8,145,178,.55),rgba(37,99,235,.45) 55%,rgba(194,24,122,.45));
 box-shadow:var(--glow-cyan),inset 0 1px 0 rgba(255,255,255,.18);text-shadow:0 0 12px rgba(103,232,249,.65)}
 .card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;
+border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;
 box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
-button{min-height:46px;border:1px solid var(--line);border-radius:14px;background:rgba(30,41,72,.55);color:var(--text);padding:0 16px;font-size:15px;font-weight:700;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s,transform .16s}
+button{min-height:36px;border:1px solid var(--line);border-radius:14px;background:rgba(30,41,72,.55);color:var(--text);padding:0 16px;font-size:15px;font-weight:700;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s,transform .16s}
 button:hover:not(:disabled){border-color:var(--line-strong);box-shadow:0 0 14px rgba(34,211,238,.22)}
 button:active:not(:disabled){transform:translateY(1px)}
 button.primary{background:linear-gradient(120deg,#22d3ee,#2dd4bf);color:#03222b;border-color:rgba(103,232,249,.8);box-shadow:var(--glow-cyan)}
@@ -333,7 +333,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.24.8';
+const APP_VERSION='2026.12.24.10';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1121,8 +1121,8 @@ async function analyzeVideosInner(list){
   addHistory({tab:TAB_LABEL.video,action:'분석',folders:foldersOf(list),fileCount:list.length,groups:groups.length});
 }
 
-async function analyzePhotos(list){if(window.__setFnRunning)__setFnRunning('photo',true);try{await analyzePhotosInner(list)}finally{if(window.__setFnRunning)__setFnRunning('photo',false)}}
-async function analyzeVideos(list){if(window.__setFnRunning)__setFnRunning('video',true);try{await analyzeVideosInner(list)}finally{if(window.__setFnRunning)__setFnRunning('video',false)}}
+async function analyzePhotos(list){if(window.__setFnRunning)__setFnRunning('photo',true);try{await analyzePhotosInner(list);if(window.__autoMoveDup)await __autoMoveDup('photo')}finally{if(window.__setFnRunning)__setFnRunning('photo',false)}}
+async function analyzeVideos(list){if(window.__setFnRunning)__setFnRunning('video',true);try{await analyzeVideosInner(list);if(window.__autoMoveDup)await __autoMoveDup('video')}finally{if(window.__setFnRunning)__setFnRunning('video',false)}}
 function updateTabBadges(){
   const set=(id,n)=>{const el=$(id);if(el)el.textContent=n?n:''};
   set('badge-photo',state.photo.groups.reduce((a,g)=>a+g.items.filter(e=>e.checked).length,0));
@@ -1473,7 +1473,7 @@ async function runFlowStep(step){
   try{
     if(tab==='photo'&&state.photo.entries.length)await analyzePhotos(state.photo.entries);
     else if(tab==='video'&&state.video.entries.length)await analyzeVideos(state.video.entries);
-    else if(tab==='mover')renderMover();
+    else if(tab==='mover'){renderMover();if(window.__autoMoveMover)await __autoMoveMover()}
   }finally{$('flowNext').disabled=false}
   renderChips();renderFlowBar();
   if(flowMode==='auto'&&step<2){
@@ -1740,10 +1740,8 @@ async function runFn(id){
   const f=FN.find(x=>x.id===id);switchTab(f.tab);
   currentFn=id;fnPaused=false;fnState[id].running=true;renderFnCards();
   try{
-    if(id==='photo'){if(!state.photo.entries.length){setStatus('먼저 사진 폴더를 골라주세요.')}else{await analyzePhotos(state.photo.entries);
-      if(fnState.photo.folder){const n=await moveCheckedDupToFolder('photo',fnState.photo.folder);setStatus('✅ 중복 사진 '+n+'장을 지정 폴더('+fnState.photo.folderName+')로 이동했어요. 원본 하나는 그대로예요.')}}}
-    else if(id==='video'){if(!state.video.entries.length){setStatus('먼저 동영상 폴더를 골라주세요.')}else{await analyzeVideos(state.video.entries);
-      if(fnState.video.folder){const n=await moveCheckedDupToFolder('video',fnState.video.folder);setStatus('✅ 중복 동영상 '+n+'개를 지정 폴더('+fnState.video.folderName+')로 이동했어요. 원본 하나는 그대로예요.')}}}
+    if(id==='photo'){if(!state.photo.entries.length){setStatus('먼저 사진 폴더를 골라주세요.')}else await analyzePhotos(state.photo.entries)}
+    else if(id==='video'){if(!state.video.entries.length){setStatus('먼저 동영상 폴더를 골라주세요.')}else await analyzeVideos(state.video.entries)}
     else if(id==='mover'){if(fnState.mover.folder){state.mover.destHandle=fnState.mover.folder;$('destName').textContent='목적 폴더: '+fnState.mover.folderName;updateMoveBtn()}
       if($('moveBtn').disabled)setStatus('폴더를 고르고 동영상을 선택한 뒤 다시 시작을 눌러주세요.');else await $('moveBtn').onclick()}
     else if(id==='moveall'){if(fnState.moveall.folder){state.moveall.destHandle=fnState.moveall.folder;$('destNameAll').textContent='목적 폴더: '+fnState.moveall.folderName;renderMoveTab('moveall')}
@@ -1751,6 +1749,32 @@ async function runFn(id){
   }catch(err){setStatus('실패: '+err.message)}
   fnState[id].running=false;currentFn=null;renderFnCards();
 }
+
+window.__autoMoveDup=async tab=>{
+  const st=fnState[tab];if(!st||!st.folder)return;
+  const n=await moveCheckedDupToFolder(tab,st.folder);
+  if(n)setStatus('✅ 중복 '+(tab==='photo'?'사진 ':'동영상 ')+n+'개를 저장 폴더('+st.folderName+')로 자동 이동했어요. 원본 하나는 그대로예요.');
+  renderFnCards();
+};
+window.__autoMoveMover=async()=>{
+  const st=fnState.mover;if(!st.folder||!state.mover.entries.some(e=>e.checked))return;
+  state.mover.destHandle=st.folder;$('destName').textContent='목적 폴더: '+st.folderName;updateMoveBtn();
+  await moveVideos(st.folder,$('destSub').value);
+  setStatus('✅ 동영상을 저장 폴더('+st.folderName+')로 자동 이동했어요.');
+  renderFnCards();
+};
+function fnDb(){return new Promise(res=>{try{const r=indexedDB.open('tongsil-media-fn',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('folders');
+  r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function saveFnFolder(id,handle){const db=await fnDb();if(!db)return;
+  try{db.transaction('folders','readwrite').objectStore('folders').put(handle,id)}catch(e){}}
+async function loadFnFolders(){const db=await fnDb();if(!db)return;
+  for(const f of FN){await new Promise(res=>{try{const r=db.transaction('folders','readonly').objectStore('folders').get(f.id);
+    r.onsuccess=()=>{if(r.result){fnState[f.id].folder=r.result;fnState[f.id].folderName=r.result.name;
+      if(f.id==='mover'){state.mover.destHandle=r.result;$('destName').textContent='목적 폴더: '+r.result.name}
+      if(f.id==='moveall'){state.moveall.destHandle=r.result;$('destNameAll').textContent='목적 폴더: '+r.result.name}}
+      res()};r.onerror=()=>res()}catch(e){res()}})}
+  renderFnCards();}
 window.__setFnRunning=(id,on)=>{if(!fnState[id])return;fnState[id].running=on;currentFn=on?id:(currentFn===id?null:currentFn);renderFnCards()};
 function renderFnCards(){
   const grid=$('fnGrid');if(!grid)return;grid.innerHTML='';
@@ -1768,7 +1792,7 @@ function renderFnCards(){
       '<div class="laser"><div></div></div>'+
       '<div class="fnTime"><span class="fnTimeText"></span><span><button data-act="pause">⏸ 일시중단</button> <button data-act="stop">⏹ 멈춤</button></span></div>';
     card.querySelector('[data-act=folder]').onclick=async()=>{
-      try{const dir=await pickDirectory('dest');st.folder=dir;st.folderName=dir.name;
+      try{const dir=await pickDirectory('dest');st.folder=dir;st.folderName=dir.name;saveFnFolder(f.id,dir);
         if(f.id==='mover'){state.mover.destHandle=dir;$('destName').textContent='목적 폴더: '+dir.name;updateMoveBtn()}
         if(f.id==='moveall'){state.moveall.destHandle=dir;$('destNameAll').textContent='목적 폴더: '+dir.name;renderMoveTab('moveall')}
         renderFnCards();setStatus(f.title+' 저장 폴더 지정: '+dir.name);
@@ -1785,8 +1809,7 @@ function renderFnCards(){
     grid.appendChild(card);
   }
 }
-document.querySelectorAll('.fnCard').length; // noop
-renderFnCards();
+renderFnCards();loadFnFolders();
 for(const el of [$('flowFolder').closest('.row'),$('flowModeRow'),$('pickerHint')])if(el)el.style.display='none';
 {const fp=$('flowBar').previousElementSibling;if(fp&&fp.tagName==='P')fp.style.display='none'}
 $('modeAuto').onclick=async()=>{flowMode='auto';localStorage.setItem('flowMode','auto');renderFlowMode();await $('flowFolder').onclick();renderFnCards()};
