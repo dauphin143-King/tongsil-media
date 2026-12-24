@@ -24,7 +24,7 @@ background-attachment:fixed}
 ::selection{background:rgba(34,211,238,.4);color:#fff}
 ::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-track{background:#070b18}
-::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#155e75,#7e1d63);border-radius:8px;border:2px solid #070b18}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#155e75,#7e1d63);border-radius:14px;border:2px solid #070b18}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#0891b2,#c2187a)}
 header{position:sticky;top:0;z-index:40;padding:16px 16px 10px;max-width:1020px;margin:auto;
 background:linear-gradient(180deg,rgba(5,7,15,.92),rgba(5,7,15,.78));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
@@ -32,7 +32,7 @@ border-bottom:1px solid var(--line)}
 .headerRow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
 .headerText{min-width:0;flex:1}
 .updateBox{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:center}
-#updateBtn{min-height:50px;padding:0 20px;font-size:16px;font-weight:900;border-radius:15px;
+#updateBtn{min-height:50px;padding:0 20px;font-size:16px;font-weight:900;border-radius:14px;
 background:linear-gradient(120deg,#22d3ee,#818cf8 60%,#e91e9c);color:#fff;border-color:rgba(165,243,252,.85);
 box-shadow:0 0 22px rgba(34,211,238,.45),0 0 22px rgba(233,30,156,.28);text-shadow:0 1px 8px rgba(0,0,0,.45)}
 #updateBtn:hover:not(:disabled){box-shadow:0 0 34px rgba(34,211,238,.65),0 0 34px rgba(233,30,156,.45);border-color:#fff}
@@ -46,30 +46,39 @@ header p{color:var(--muted);line-height:1.6;margin:8px 0 2px}
 main{max-width:1020px;margin:auto;padding:0 16px 48px}
 h2{letter-spacing:-.3px}
 .card h2{display:flex;align-items:center;gap:10px}
-.card h2::before{content:"";width:4px;height:22px;border-radius:4px;background:linear-gradient(180deg,var(--accent),var(--magenta));box-shadow:var(--glow-cyan);flex:none}
-.fnGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card h2::before{content:"";width:4px;height:22px;border-radius:14px;background:linear-gradient(180deg,var(--accent),var(--magenta));box-shadow:var(--glow-cyan);flex:none}
+.fnGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(max-width:760px){.fnGrid{grid-template-columns:1fr 1fr}}
-.fnCard{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(13,20,40,.6)}
-.fnCard.running{border-color:rgba(103,232,249,.9);box-shadow:var(--glow-cyan)}
+.fnCard{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(13,20,40,.6)}
+.fnCard.running{border-color:#a5f3fc;background:linear-gradient(150deg,rgba(8,145,178,.55),rgba(37,99,235,.45) 55%,rgba(194,24,122,.45));box-shadow:0 0 42px rgba(34,211,238,.65),0 0 70px rgba(233,30,156,.35),inset 0 0 34px rgba(103,232,249,.35)}
 .fnTitle{font-size:19px;font-weight:900;color:#a5d8ff;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fnTitle button{min-height:32px;padding:2px 10px;font-size:13px}
 .fnFolder{text-align:right;color:var(--muted);font-size:13px;margin:6px 0;word-break:break-all}
 .fnStatus{font-weight:800;margin:6px 0}
-.laser{height:10px;border-radius:999px;background:rgba(30,41,72,.8);overflow:hidden}
+.laser{height:10px;border-radius:14px;background:rgba(30,41,72,.8);overflow:hidden}
 .laser>div{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);box-shadow:0 0 14px rgba(34,211,238,.8);transition:width .3s}
 .fnTime{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-top:6px}
 .fnTime button,.fnBtns button{min-height:34px;padding:2px 12px;font-size:14px}
 .fnBtns{display:flex;gap:6px;margin-top:8px}
+.fnPick{width:100%;padding:14px;font-size:16px;margin:12px 0 6px;background:rgba(8,145,178,.25)}
+.fnSel{color:var(--muted);font-size:13px;text-align:right;margin-bottom:10px;word-break:break-all}
+.fnStart{width:100%;padding:14px;font-size:18px;font-weight:900}
+.modeRow{display:flex;gap:10px;margin-bottom:12px}.modeRow button{flex:1;padding:14px;font-size:16px;font-weight:900}
+.setBox{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(13,20,40,.6)}
+.setBox h3{margin:0 0 10px;color:#a5d8ff;font-size:17px}
+.setLine{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.setLine label{border:1px solid rgba(103,232,249,.35);border-radius:14px;padding:10px 14px;background:rgba(30,41,72,.55);cursor:pointer}
+.setLine label:has(input:checked){border-color:rgba(103,232,249,.9);box-shadow:var(--glow-cyan)}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:12px 0}
-.tab{min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:16px;background:rgba(13,20,40,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:15px;font-weight:800;cursor:pointer;transition:border-color .18s,color .18s,box-shadow .18s,transform .18s}
+.tab{min-height:42px;padding:4px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(13,20,40,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font-size:15px;font-weight:800;cursor:pointer;transition:border-color .18s,color .18s,box-shadow .18s,transform .18s}
 .tab:hover{color:var(--text);border-color:var(--line-strong)}
 .tab.active{color:#fff;border-color:rgba(103,232,249,.75);
 background:linear-gradient(120deg,rgba(8,145,178,.55),rgba(37,99,235,.45) 55%,rgba(194,24,122,.45));
 box-shadow:var(--glow-cyan),inset 0 1px 0 rgba(255,255,255,.18);text-shadow:0 0 12px rgba(103,232,249,.65)}
 .card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;
+border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;
 box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
-button{min-height:46px;border:1px solid var(--line);border-radius:13px;background:rgba(30,41,72,.55);color:var(--text);padding:0 16px;font-size:15px;font-weight:700;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s,transform .16s}
+button{min-height:46px;border:1px solid var(--line);border-radius:14px;background:rgba(30,41,72,.55);color:var(--text);padding:0 16px;font-size:15px;font-weight:700;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s,transform .16s}
 button:hover:not(:disabled){border-color:var(--line-strong);box-shadow:0 0 14px rgba(34,211,238,.22)}
 button:active:not(:disabled){transform:translateY(1px)}
 button.primary{background:linear-gradient(120deg,#22d3ee,#2dd4bf);color:#03222b;border-color:rgba(103,232,249,.8);box-shadow:var(--glow-cyan)}
@@ -79,52 +88,52 @@ button.danger:hover:not(:disabled){box-shadow:0 0 26px rgba(233,30,156,.55);bord
 button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#drop{border:2px dashed rgba(103,232,249,.35);border-radius:16px;padding:26px;text-align:center;color:var(--muted);margin-top:14px;background:rgba(8,145,178,.05);transition:border-color .18s,color .18s,background .18s,box-shadow .18s}
+#drop{border:2px dashed rgba(103,232,249,.35);border-radius:14px;padding:26px;text-align:center;color:var(--muted);margin-top:14px;background:rgba(8,145,178,.05);transition:border-color .18s,color .18s,background .18s,box-shadow .18s}
 #drop.over{border-color:var(--accent);color:#a5f3fc;background:rgba(34,211,238,.12);box-shadow:inset 0 0 30px rgba(34,211,238,.18),var(--glow-cyan)}
-.folder{padding:11px 14px;border:1px solid var(--line);border-radius:13px;margin:6px 0;cursor:pointer;user-select:none;display:flex;justify-content:space-between;gap:10px;background:rgba(13,20,40,.5);transition:border-color .15s,background .15s,box-shadow .15s}
+.folder{padding:11px 14px;border:1px solid var(--line);border-radius:14px;margin:6px 0;cursor:pointer;user-select:none;display:flex;justify-content:space-between;gap:10px;background:rgba(13,20,40,.5);transition:border-color .15s,background .15s,box-shadow .15s}
 .folder:hover{border-color:var(--line-strong);background:rgba(21,32,62,.65)}
 .folder.sel{background:linear-gradient(120deg,rgba(8,145,178,.6),rgba(194,24,122,.5));color:#fff;border-color:rgba(103,232,249,.8);box-shadow:var(--glow-cyan)}
-.group{content-visibility:auto;contain-intrinsic-size:auto 220px;border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0;background:rgba(10,16,34,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.group{content-visibility:auto;contain-intrinsic-size:auto 220px;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;background:rgba(10,16,34,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .group h3{margin:0 0 8px;font-size:16px;color:#c7d2fe}
-.item{display:flex;gap:12px;align-items:center;padding:10px;border-top:1px solid rgba(103,232,249,.1);border-radius:12px;transition:background .15s,box-shadow .15s}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-top:1px solid rgba(103,232,249,.1);border-radius:14px;transition:background .15s,box-shadow .15s}
 .item:first-of-type{border-top:none}
 .item:hover{background:rgba(34,211,238,.06)}
 .item:has(>input[type=checkbox]:checked){background:rgba(233,30,156,.09);box-shadow:inset 0 0 0 1px rgba(244,114,182,.45),0 0 16px rgba(233,30,156,.14)}
-.item img{width:112px;height:72px;object-fit:cover;border-radius:10px;background:#05070f;flex:none;border:1px solid rgba(103,232,249,.25);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.item img{width:112px;height:72px;object-fit:cover;border-radius:14px;background:#05070f;flex:none;border:1px solid rgba(103,232,249,.25);box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .item .meta{min-width:0;flex:1}.name{font-weight:700;word-break:break-all}.sub{color:var(--muted);font-size:13px;word-break:break-all;line-height:1.5}
-.badge{display:inline-block;padding:2px 9px;border-radius:999px;background:linear-gradient(120deg,#0d9488,#2dd4bf);color:#022c26;font-size:12px;font-weight:800;box-shadow:0 0 12px rgba(45,212,191,.4)}
+.badge{display:inline-block;padding:2px 9px;border-radius:14px;background:linear-gradient(120deg,#0d9488,#2dd4bf);color:#022c26;font-size:12px;font-weight:800;box-shadow:0 0 12px rgba(45,212,191,.4)}
 .badge.dup{background:linear-gradient(120deg,#c2187a,#f472b6);color:#fff;box-shadow:var(--glow-magenta)}
-.updateDot{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:linear-gradient(120deg,#c2187a,#f472b6);color:#fff;font-size:11px;font-weight:800;box-shadow:var(--glow-magenta);vertical-align:2px}
+.updateDot{display:inline-block;min-width:18px;padding:0 5px;border-radius:14px;background:linear-gradient(120deg,#c2187a,#f472b6);color:#fff;font-size:11px;font-weight:800;box-shadow:var(--glow-magenta);vertical-align:2px}
 button.hasUpdate{border-color:rgba(244,114,182,.9);box-shadow:var(--glow-magenta)}
 .badge.src{background:rgba(34,211,238,.14);color:#a5f3fc;border:1px solid rgba(103,232,249,.55);box-shadow:0 0 10px rgba(34,211,238,.25)}
-#recentFolders{display:none;margin-top:12px}.recentRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.recentTitle{font-weight:800;color:#a5f3fc}.recentChipWrap{display:inline-flex;align-items:center;gap:2px;border-radius:999px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.30),rgba(194,24,122,.24));padding:2px 3px 2px 2px}.recentChip{border-radius:999px;border:0;background:transparent;box-shadow:none;font-weight:700;min-height:34px;padding:0 6px 0 12px}.recentChip:hover:not(:disabled){border-color:transparent;box-shadow:none;color:#fff}.recentDel{min-height:26px;width:26px;padding:0;border-radius:999px;font-size:13px;line-height:1;background:rgba(7,11,24,.55)}.recentDel:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}.recentClear{min-height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:700;color:#f9a8d4}.recentClear:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}.recentNote{color:var(--muted);font-size:13px}
-#sourceChips{display:none;margin-top:14px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:16px;background:rgba(11,17,36,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 20px rgba(34,211,238,.12)}
+#recentFolders{display:none;margin-top:12px}.recentRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.recentTitle{font-weight:800;color:#a5f3fc}.recentChipWrap{display:inline-flex;align-items:center;gap:2px;border-radius:14px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.30),rgba(194,24,122,.24));padding:2px 3px 2px 2px}.recentChip{border-radius:14px;border:0;background:transparent;box-shadow:none;font-weight:700;min-height:34px;padding:0 6px 0 12px}.recentChip:hover:not(:disabled){border-color:transparent;box-shadow:none;color:#fff}.recentDel{min-height:26px;width:26px;padding:0;border-radius:14px;font-size:13px;line-height:1;background:rgba(7,11,24,.55)}.recentDel:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}.recentClear{min-height:34px;padding:0 13px;border-radius:14px;font-size:13px;font-weight:700;color:#f9a8d4}.recentClear:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}.recentNote{color:var(--muted);font-size:13px}
+#sourceChips{display:none;margin-top:14px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:14px;background:rgba(11,17,36,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 20px rgba(34,211,238,.12)}
 #sourceChips .chipsTitle{font-weight:800;color:#a5f3fc;margin-bottom:8px}
 #sourceChips .chipsRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{display:inline-flex;gap:7px;align-items:center;padding:7px 8px 7px 13px;border-radius:999px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.35),rgba(194,24,122,.28));font-weight:700;font-size:14px;box-shadow:0 0 14px rgba(34,211,238,.22)}
+.chip{display:inline-flex;gap:7px;align-items:center;padding:7px 8px 7px 13px;border-radius:14px;border:1px solid rgba(103,232,249,.55);background:linear-gradient(120deg,rgba(8,145,178,.35),rgba(194,24,122,.28));font-weight:700;font-size:14px;box-shadow:0 0 14px rgba(34,211,238,.22)}
 .chip .chipCount{color:var(--muted);font-size:13px;font-weight:600}
-.chip button{min-height:26px;width:26px;padding:0;border-radius:999px;font-size:13px;line-height:1;background:rgba(7,11,24,.55)}
+.chip button{min-height:26px;width:26px;padding:0;border-radius:14px;font-size:13px;line-height:1;background:rgba(7,11,24,.55)}
 .chip button:hover:not(:disabled){border-color:rgba(244,114,182,.8);box-shadow:var(--glow-magenta)}
 #clearSources{min-height:36px;padding:0 13px;font-size:13px}
 progress{width:100%;height:14px;appearance:none;-webkit-appearance:none}
-progress::-webkit-progress-bar{background:rgba(30,41,72,.7);border-radius:999px;border:1px solid var(--line)}
-progress::-webkit-progress-value{background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);border-radius:999px;box-shadow:var(--glow-cyan)}
-progress::-moz-progress-bar{background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);border-radius:999px}
+progress::-webkit-progress-bar{background:rgba(30,41,72,.7);border-radius:14px;border:1px solid var(--line)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);border-radius:14px;box-shadow:var(--glow-cyan)}
+progress::-moz-progress-bar{background:linear-gradient(90deg,#22d3ee,#818cf8,#e91e9c);border-radius:14px}
 .status{white-space:pre-wrap;line-height:1.6;color:var(--muted)}
-input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:rgba(7,11,24,.75);color:var(--text);font-size:15px;transition:border-color .15s,box-shadow .15s}
+input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 12px;background:rgba(7,11,24,.75);color:var(--text);font-size:15px;transition:border-color .15s,box-shadow .15s}
 input[type=text]:focus{border-color:var(--accent);box-shadow:var(--glow-cyan);outline:none}
 input[type=text]::placeholder{color:#7d8cab}
 input[type=range]{accent-color:var(--accent);height:28px;cursor:pointer}
 input[type=checkbox],input[type=radio]{width:21px;height:21px;flex:none;accent-color:#e91e9c;cursor:pointer;vertical-align:-4px}
 label{cursor:pointer}
 .panel{display:none}.panel.active{display:block}
-label.chk{display:flex;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid rgba(103,232,249,.1);border-radius:10px;transition:background .15s}
+label.chk{display:flex;gap:10px;align-items:center;padding:9px 10px;border-top:1px solid rgba(103,232,249,.1);border-radius:14px;transition:background .15s}
 label.chk:first-of-type{border-top:none}
 label.chk:hover{background:rgba(34,211,238,.06)}
 label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-shadow:inset 0 0 0 1px rgba(103,232,249,.4)}
 .modalBack{display:none;position:fixed;inset:0;background:rgba(2,4,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;align-items:center;justify-content:center;padding:16px}
 .modalBack.open{display:flex}
-.modal{background:linear-gradient(160deg,rgba(20,29,56,.92),rgba(10,14,30,.94));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--text);border:1px solid var(--line-strong);border-radius:20px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 34px rgba(34,211,238,.14),inset 0 1px 0 rgba(255,255,255,.07)}
+.modal{background:linear-gradient(160deg,rgba(20,29,56,.92),rgba(10,14,30,.94));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--text);border:1px solid var(--line-strong);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 34px rgba(34,211,238,.14),inset 0 1px 0 rgba(255,255,255,.07)}
 .modal h2{margin:0 0 10px;font-size:20px}
 .modal ul{margin:8px 0;padding-left:20px;line-height:1.65;word-break:break-all;color:#dbe4fb}
 .modal .row{margin-top:16px;justify-content:flex-end}
@@ -135,7 +144,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 .trashItem:first-of-type{border-top:none}
 .trashItem .row{margin-top:8px;justify-content:flex-start}
 .trashItem button{min-height:38px;padding:0 12px;font-size:13px}
-.toolbar{position:sticky;top:150px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(11,17,36,.78);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--line-strong);border-radius:16px;padding:11px;margin:14px 0;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 22px rgba(34,211,238,.12)}
+.toolbar{position:sticky;top:150px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(11,17,36,.78);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid var(--line-strong);border-radius:14px;padding:11px;margin:14px 0;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 22px rgba(34,211,238,.12)}
 .toolbar .selInfo{font-weight:800;margin-left:auto;color:#a5f3fc;text-shadow:0 0 12px rgba(34,211,238,.5)}
 .toolbar .toolbarRow{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .toolbar input[type=text]{min-width:150px}
@@ -145,7 +154,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 .itemActions .state.on{color:#f9a8d4;text-shadow:0 0 10px rgba(233,30,156,.55)}
 @media(max-width:640px){.toolbar{top:236px}.item{flex-wrap:wrap}.itemActions{flex-direction:row;width:100%;align-items:center}.itemActions .state{margin-left:auto}h1{font-size:25px}.tab{font-size:14px;min-height:52px}.card{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-.tabBadge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#e91e9c;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}.tabBadge:empty{display:none}
+.tabBadge{display:inline-block;min-width:20px;padding:0 6px;border-radius:14px;background:#e91e9c;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}.tabBadge:empty{display:none}
 </style>
 </head>
 <body>
@@ -163,14 +172,17 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </div>
 </header>
 <main>
-<nav class="tabs">
+<nav class="tabs" style="display:none">
 <button class="tab active" data-tab="photo">① 🖼 중복 사진 정리 <span class="tabBadge" id="badge-photo"></span></button>
 <button class="tab" data-tab="video">② 🎞 중복 동영상 정리 <span class="tabBadge" id="badge-video"></span></button>
 <button class="tab" data-tab="mover">③ 🎬 동영상 모으기 <span class="tabBadge" id="badge-mover"></span></button>
 <button class="tab" data-tab="moveall">④ 🖼 사진 모으기 <span class="tabBadge" id="badge-moveall"></span></button>
 </nav>
-<section class="card"><div class="fnGrid" id="fnGrid"></div>
-<p class="status">각 기능마다 📁 폴더를 지정할 수 있어요. 중복 사진·동영상은 지정 폴더가 있으면 분석 후 체크된 중복을 그 폴더로 바로 이동해요(원본 하나는 그대로 남아요). 유아(0~2세)는 남아·여아를 구분하지 않고 '구분안됨'으로 모아요.</p></section>
+<section class="card"><div class="modeRow"><button id="modeAuto" class="primary">🚀 오토 · 폴더 한 번 골라 3가지 순서대로</button><button id="modeManual">✋ 메뉴얼 · 카드마다 직접 시작</button></div><div class="fnGrid" id="fnGrid"></div>
+<div class="setBox"><h3>⚙ 중복 검사·처리 설정</h3>
+<div class="setLine"><label><input type="checkbox" id="setSim" checked> 비슷한 사진·영상도 찾기</label><label>기준 <b id="setSimVal">90%</b></label><input type="range" id="setSimRange" min="75" max="98" value="90" style="flex:1;min-width:140px"><label><input type="checkbox" id="setExact" checked> 완전 중복만 보기</label></div>
+<div class="setLine"><strong>처리 방식:</strong><label><input type="radio" name="setMode" value="quarantine" checked> 📦 격리 폴더로 이동</label><label><input type="radio" name="setMode" value="trash"> 🗑 휴지통 보관</label><label style="color:#ff5d8f;font-weight:700"><input type="radio" name="setMode" value="permanent"> ⚠ 완전히 삭제 (복원 불가)</label></div></div>
+<p class="status">폴더 고르기 → 저장 폴더 지정(선택) → ▶ 시작. 중복 사진·동영상은 저장 폴더가 있으면 분석 후 체크된 중복을 그 폴더로 바로 이동해요(원본 하나는 그대로 남아요).</p></section>
 
 <section class="card">
 <div class="row">
@@ -261,20 +273,6 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 </div>
 <p class="status">브라우저 앱은 Windows 실제 휴지통으로 보낼 수 없어서, 휴지통 보관은 각 파일이 있던 폴더 안 '_휴지통_날짜시간' 폴더에 보관해요. 격리도 같은 방식의 '_격리_날짜시간' 폴더예요. 예: 사진/_휴지통_20261219-2300/파일명. manifest.json에 원본 경로가 기록돼서 되돌리기 쉬워요. 완전히 지우려면 그 폴더를 탐색기에서 지우세요.</p>
 
-<div class="toolbar" style="margin-top:14px">
-<strong>📄 문서·간판 사진 분리</strong>
-<div class="toolbarRow"><button id="docBtn" class="primary">문서·간판 사진 찾기</button>
-<button id="docMove" disabled>문서 사진 목적 폴더로 이동</button><button id="aiStop">⏹ 분석 멈추기</button></div>
-<p class="status">글자가 많은 문서·간판·게시판 사진을 골라내요. 처음 한 번은 AI 모델을 내려받아요.</p>
-</div>
-<div id="docList"></div>
-<div class="toolbar" style="margin-top:14px">
-<strong>👶 유아부터 성장기 사진 모으기 (남아·여아 분리)</strong>
-<div class="toolbarRow"><button id="growthBtn" class="primary">성장기 사진 찾기</button>
-<button id="growthMove" disabled>나이 구간 폴더로 이동</button></div>
-<p class="status">얼굴 나이 추정으로 유아 → 어린이 → 초등 → 청소년 → 성인 순으로 나눠 보여줘요. 처음 한 번은 AI 모델을 내려받아요(인터넷 필요, 사진은 PC 안에서만 처리). 나이 오차가 있을 수 있으니 이동 전에 확인하세요.</p>
-</div>
-<div id="growthList"></div>
 <div id="photoGroups"></div>
 </section>
 
@@ -335,7 +333,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.24.6';
+const APP_VERSION='2026.12.24.8';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -595,9 +593,8 @@ async function refreshTab(tab){
   if(!state[tab].entries.length){
     state[tab].groups=[];renderDup(tab);renderChips();return;
   }
-  if(tab==='photo')await analyzePhotos(state[tab].entries);
-  else await analyzeVideos(state[tab].entries);
-  renderChips();
+  state[tab].groups=[];renderDup(tab);renderChips();
+  setStatus(state[tab].entries.length+'개 선택됐어요. 위 기능 카드의 ▶ 시작을 눌러주세요.');
 }
 /* entries를 출처(폴더) 단위로 누적 추가. 같은 폴더 재추가는 isSameEntry로 알아보고 중복 항목은 쌓지 않는다. */
 async function addSourceEntries(tab,list,opts){
@@ -635,7 +632,7 @@ async function removeSource(tab,sourceId){
   state[tab].entries=state[tab].entries.filter(e=>e.sourceId!==sourceId);
   state[tab].sources=state[tab].sources.filter(x=>x.id!==sourceId);
   await refreshTab(tab);
-  if(src)setStatus(src.label+' 폴더를 목록에서 뺐어요. 남은 '+state[tab].entries.length+'개를 다시 검사했어요.');
+  if(src)setStatus(src.label+' 폴더를 목록에서 뺐어요. 남은 '+state[tab].entries.length+'개예요. ▶ 시작을 눌러 다시 검사하세요.');
 }
 async function clearSources(tab){
   state[tab].entries=[];state[tab].sources=[];
@@ -1050,7 +1047,7 @@ function pickKeeper(g,preferBig){
   for(const e of g.items)e.checked=(e!==g.keeper&&g.type==='exact');
 }
 
-async function analyzePhotos(list){
+async function analyzePhotosInner(list){
   const seq=beginAnalysis();
   state.photo.entries=list;state.photo.groups=[];
   if(!list.length){setStatus('사진이 없어요.');renderDup('photo');endAnalysis(seq);return}
@@ -1092,7 +1089,7 @@ async function analyzePhotos(list){
   addHistory({tab:TAB_LABEL.photo,action:'분석',folders:foldersOf(list),fileCount:list.length,groups:groups.length});
   setStatus('분석 완료 ('+((performance.now()-t0)/1000).toFixed(1)+'초). 남길 사진은 자동 추천했어요.'+(wantSimilar?'':' 비슷한 사진 찾기는 꺼져 있어요.'));
 }
-async function analyzeVideos(list){
+async function analyzeVideosInner(list){
   const seq=beginAnalysis();
   state.video.entries=list;state.video.groups=[];
   if(!list.length){setStatus('동영상이 없어요.');renderDup('video');endAnalysis(seq);return}
@@ -1124,6 +1121,8 @@ async function analyzeVideos(list){
   addHistory({tab:TAB_LABEL.video,action:'분석',folders:foldersOf(list),fileCount:list.length,groups:groups.length});
 }
 
+async function analyzePhotos(list){if(window.__setFnRunning)__setFnRunning('photo',true);try{await analyzePhotosInner(list)}finally{if(window.__setFnRunning)__setFnRunning('photo',false)}}
+async function analyzeVideos(list){if(window.__setFnRunning)__setFnRunning('video',true);try{await analyzeVideosInner(list)}finally{if(window.__setFnRunning)__setFnRunning('video',false)}}
 function updateTabBadges(){
   const set=(id,n)=>{const el=$(id);if(el)el.textContent=n?n:''};
   set('badge-photo',state.photo.groups.reduce((a,g)=>a+g.items.filter(e=>e.checked).length,0));
@@ -1486,7 +1485,7 @@ async function runFlowStep(step){
     setStatus('✅ '+(flowMode==='auto'?'오토':'메뉴얼')+' 완료! ①② 탭에서 중복 리스트를 보고 삭제는 직접 판단하세요. ③ 모으기도 직접 눌러야 이동해요.');
     const done=document.createElement('div');done.id='autoDoneBanner';
     done.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,20,.55);z-index:9999';
-    done.innerHTML='<div style="background:linear-gradient(135deg,#0e2a3a,#2a0e2e);border:2px solid #22d3ee;border-radius:20px;padding:34px 48px;text-align:center;box-shadow:0 0 44px rgba(34,211,238,.55)"><div style="font-size:44px;font-weight:900;color:#fff">✅ 완료</div><div style="color:#cbd5e1;margin-top:8px">분석이 모두 끝났어요.<br>삭제·이동은 리스트를 보고 직접 판단하세요.</div><button id="autoDoneClose" class="primary" style="margin-top:18px;min-height:40px;padding:6px 26px">확인</button></div>';
+    done.innerHTML='<div style="background:linear-gradient(135deg,#0e2a3a,#2a0e2e);border:2px solid #22d3ee;border-radius:14px;padding:34px 48px;text-align:center;box-shadow:0 0 44px rgba(34,211,238,.55)"><div style="font-size:44px;font-weight:900;color:#fff">✅ 완료</div><div style="color:#cbd5e1;margin-top:8px">분석이 모두 끝났어요.<br>삭제·이동은 리스트를 보고 직접 판단하세요.</div><button id="autoDoneClose" class="primary" style="margin-top:18px;min-height:40px;padding:6px 26px">확인</button></div>';
     document.body.appendChild(done);
     done.querySelector('#autoDoneClose').onclick=()=>done.remove();
     done.onclick=e=>{if(e.target===done)done.remove()};
@@ -1668,7 +1667,7 @@ $('moveBtn').onclick=async()=>{
 
 /* dup buttons */
 $('simRange').oninput=()=>{$('simVal').textContent=$('simRange').value+'%'};
-$('simRange').onchange=async()=>{if(state.photo.entries.length&&$('simCheck').checked)await analyzePhotos(state.photo.entries)};
+$('simRange').onchange=()=>{setStatus('기준을 바꿨어요. ▶ 시작을 눌러 다시 검사하세요.')};
 let machineEntries=[];
 function fmtDur(sec){sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60),r=sec%60;return m?m+'분 '+r+'초':r+'초'}
 function progressText(label,i,total,start){
@@ -1692,168 +1691,7 @@ async function fileToRawImage(RawImage,file){
   return RawImage.fromBlob(blob);
 }
 
-let docEntries=[];let aiCancelled=false;
-$('aiStop').onclick=()=>{aiCancelled=true;setStatus('분석을 멈췄어요.')};
-async function clipClassify(list,labels,progressLabel){
-  const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
-  env.allowLocalModels=false;
-  const classifier=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
-  const start=Date.now();const results=[];
-  aiCancelled=false;
-  for(let i=0;i<list.length;i++){
-    if(aiCancelled)break;
-    await waitPause();if(aiCancelled)break;
-    setStatus(progressText(progressLabel,i,list.length,start));
-    if(window.__fnProg)__fnProg(i,list.length,(Date.now()-start)/1000,i>0?(Date.now()-start)/1000/i*(list.length-i):0);
-    try{const out=await classifier(await fileToRawImage(RawImage,list[i].file),labels);results.push({e:list[i],out})}catch(err){}
-  }
-  return results;
-}
-$('docBtn').onclick=async()=>{
-  const list=state.photo.entries.length?state.photo.entries:(state.moveall.entries||[]);
-  if(!list.length){setStatus('먼저 사진 폴더를 골라주세요.');return}
-  const btn=$('docBtn');btn.disabled=true;
-  try{
-    setStatus('AI 모델 준비 중... 처음 한 번은 내려받는 데 시간이 걸려요.');
-    const labels=['a document or paper with text','a signboard or notice board with text','a book page with text','a screenshot with text','a receipt or form with text','a poster or advertisement with text','a person portrait','nature or landscape','food','an animal'];
-    const results=await clipClassify(list,labels,'문서·간판 사진 분석 중...');
-    docEntries=[];
-    for(const {e,out} of results){
-      const score=out.filter(o=>labels.slice(0,6).includes(o.label)).reduce((a,o)=>a+o.score,0);
-      e.docScore=score;
-      if(score>=0.12){e.checked=true;docEntries.push(e)}
-    }
-    renderDocList();$('docMove').disabled=!docEntries.length;
-    setStatus('📄 문서·간판 사진 '+docEntries.length+'장을 찾았어요. 확인하고 이동하세요.');
-  }catch(err){setStatus('분석 실패: '+err.message)}
-  btn.disabled=false;
-};
-function renderDocList(){
-  const el=$('docList');el.innerHTML='';
-  if(!docEntries.length)return;
-  const box=document.createElement('div');box.className='group';
-  box.innerHTML='<h3>📄 문서·간판 후보 · '+docEntries.length+'장</h3>';
-  for(const e of docEntries){
-    const row=document.createElement('div');row.className='item';
-    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;cb.onchange=()=>{e.checked=cb.checked};
-    const img=document.createElement('img');img.loading='lazy';if(e.meta&&e.meta.thumb)img.src=e.meta.thumb;
-    const meta=document.createElement('div');meta.className='meta';
-    meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">문서 '+Math.round((e.docScore||0)*100)+'%</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
-    row.append(cb,img,meta);box.appendChild(row);
-  }
-  el.appendChild(box);
-}
-$('docMove').onclick=async()=>{
-  const targets=docEntries.filter(e=>e.checked&&e.parentHandle);
-  if(!targets.length){setStatus('이동할 사진이 없어요.');return}
-  let dest=fnState.doc.folder;if(!dest){try{dest=await pickDirectory('dest')}catch(e){return}}
-  if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부됐어요.');return}
-  const ok=await showConfirm('문서 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+'로 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
-  if(!ok)return;
-  let moved=0,failed=0;
-  for(const e of targets){
-    try{
-      let name=e.name;
-      try{await dest.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
-      const fh=await dest.getFileHandle(name,{create:true});
-      const w=await fh.createWritable();await w.write(e.file);await w.close();
-      await e.parentHandle.removeEntry(e.name);moved++;
-      setStatus('문서 사진 이동 중... '+moved+'/'+targets.length);
-    }catch(err){failed++}
-  }
-  docEntries=docEntries.filter(e=>!targets.includes(e));
-  state.photo.entries=state.photo.entries.filter(e=>!targets.includes(e));
-  renderDocList();renderDup('photo');
-  setStatus('📄 이동 완료 '+moved+'장'+(failed?' · 실패 '+failed+'장':''));
-};
-
-let growthEntries=[];
-const AGE_BANDS=[['0-2','👶 유아 (0~2세)'],['3-9','🧒 어린이 (3~9세)'],['10-19','🎒 청소년 (10~19세)'],['20-29','🧑 20대'],['30-39','🧑 30대'],['40-49','🧑 40대'],['50-59','🧑 50대'],['60-69','🧓 60대'],['more than 70','🧓 70세 이상']];
-$('growthBtn').onclick=async()=>{
-  const list=state.photo.entries.length?state.photo.entries:(state.moveall.entries||[]);
-  if(!list.length){setStatus('먼저 사진 폴더를 골라주세요.');return}
-  const btn=$('growthBtn');btn.disabled=true;
-  try{
-    setStatus('AI 모델 준비 중... 처음 한 번은 내려받는 데 시간이 걸려요.');
-    const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
-    env.allowLocalModels=false;
-    const clip=await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
-    const ageLabels=['a baby','a young child','a teenager','a person in their twenties','a person in their thirties','a person in their forties','a person in their fifties','a person in their sixties','an elderly person over seventy'];
-    const ageBands=['0-2','3-9','10-19','20-29','30-39','40-49','50-59','60-69','more than 70'];
-    growthEntries=[];const growthStart=Date.now();aiCancelled=false;
-    for(let i=0;i<list.length;i++){
-      if(aiCancelled)break;
-      await waitPause();if(aiCancelled)break;
-      const e=list[i];
-      setStatus(progressText('성장기 사진 분석 중...',i,list.length,growthStart));
-      if(window.__fnProg)__fnProg(i,list.length,(Date.now()-growthStart)/1000,i>0?(Date.now()-growthStart)/1000/i*(list.length-i):0);
-      try{
-        const img=await fileToRawImage(RawImage,e.file);
-        const out=await clip(img,[...ageLabels,'a boy','a girl','a man','a woman']);
-        const ageOut=out.filter(o=>ageLabels.includes(o.label));
-        const top=ageOut[0];
-        e.ageBand=ageBands[ageLabels.indexOf(top.label)];e.ageScore=top.score;e.checked=true;
-        if(e.ageBand==='0-2'){e.gender='구분안됨';e.genderScore=0}
-        else{
-          const boy=out.filter(o=>o.label==='a boy'||o.label==='a man').reduce((a,o)=>a+o.score,0);
-          const girl=out.filter(o=>o.label==='a girl'||o.label==='a woman').reduce((a,o)=>a+o.score,0);
-          e.gender=boy>girl?'남아':'여아';e.genderScore=Math.max(boy,girl);
-        }
-        growthEntries.push(e);
-      }catch(err){}
-    }
-    renderGrowthList();
-    $('growthMove').disabled=!growthEntries.length;
-    setStatus('👶 성장기 사진 '+growthEntries.length+'장을 나이 구간별로 나눴어요. 확인하고 이동하세요.');
-  }catch(err){setStatus('분석 실패: '+err.message+' (인터넷 연결을 확인해주세요)')}
-  btn.disabled=false;
-};
-function renderGrowthList(){
-  const el=$('growthList');el.innerHTML='';
-  for(const [band,label] of AGE_BANDS){
-    const items=growthEntries.filter(e=>e.ageBand===band);
-    if(!items.length)continue;
-    const box=document.createElement('div');box.className='group';
-    box.innerHTML='<h3>'+label+' · '+items.length+'장</h3>';
-    for(const e of items){
-      const row=document.createElement('div');row.className='item';
-      const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!e.checked;
-      cb.onchange=()=>{e.checked=cb.checked};
-      const img=document.createElement('img');img.loading='lazy';if(e.meta&&e.meta.thumb)img.src=e.meta.thumb;
-      const meta=document.createElement('div');meta.className='meta';
-      meta.innerHTML='<div class="name">'+escapeHtml(e.name)+' <span class="badge">'+label+' '+Math.round((e.ageScore||0)*100)+'%</span> <span class="badge">'+(e.gender||'')+'</span></div><div class="sub">'+escapeHtml(e.path)+'</div>';
-      row.append(cb,img,meta);box.appendChild(row);
-    }
-    el.appendChild(box);
-  }
-}
-$('growthMove').onclick=async()=>{
-  const targets=growthEntries.filter(e=>e.checked&&e.parentHandle);
-  if(!targets.length){setStatus('이동할 사진이 없어요. 폴더로 연 사진만 이동할 수 있어요.');return}
-  let dest=fnState.growth.folder;
-  if(!dest){try{dest=await pickDirectory('dest')}catch(e){return}}
-  if(!await requestReadWrite([dest,...targets.map(e=>e.parentHandle)])){setStatus('권한이 거부됐어요.');return}
-  const ok=await showConfirm('성장기 사진 이동','<p><b>'+targets.length+'장</b>을 '+escapeHtml(dest.name)+' 안에 나이 구간 폴더로 나눠 이동해요. 복사가 끝난 뒤에만 원본을 지워요.</p>'+pathListHtml(targets),'이동');
-  if(!ok)return;
-  let moved=0,failed=0;
-  for(const e of targets){
-    try{
-      const bandLabel=(AGE_BANDS.find(b=>b[0]===e.ageBand)||['','기타'])[1].replace(/^[^ ]+ /,'');
-      const genderDir=await dest.getDirectoryHandle(e.gender||'구분안됨',{create:true});
-      const sub=await genderDir.getDirectoryHandle(bandLabel,{create:true});
-      let name=e.name;
-      try{await sub.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
-      const fh=await sub.getFileHandle(name,{create:true});
-      const w=await fh.createWritable();await w.write(e.file);await w.close();
-      await e.parentHandle.removeEntry(e.name);moved++;
-    }catch(err){failed++}
-  }
-  growthEntries=growthEntries.filter(e=>!targets.includes(e));
-  state.photo.entries=state.photo.entries.filter(e=>!targets.includes(e));
-  renderGrowthList();renderDup('photo');
-  setStatus('👶 이동 완료 '+moved+'장'+(failed?' · 실패 '+failed+'장':''));
-};
-$('simCheck').onchange=async()=>{if(state.photo.entries.length)await analyzePhotos(state.photo.entries)};
+$('simCheck').onchange=()=>{setStatus('설정을 바꿨어요. ▶ 시작을 눌러 다시 검사하세요.')};
 $('cancelBtn').onclick=()=>{analysisSeq++;$('cancelBtn').style.display='none';setProg(0,0);setStatus('분석을 취소했어요.')}
 for(const tab of ['photo','video']){
   $(tab+'Confirm').addEventListener('input',()=>updateDeleteBtn(tab));
@@ -1873,9 +1711,7 @@ const FN=[
  {id:'photo',title:'① 중복 사진 정리',tab:'photo'},
  {id:'video',title:'② 중복 동영상 정리',tab:'video'},
  {id:'mover',title:'③ 동영상 모으기',tab:'mover'},
- {id:'moveall',title:'④ 사진 모으기',tab:'moveall'},
- {id:'doc',title:'📄 문서·간판 분리',tab:'photo'},
- {id:'growth',title:'👶 성장기 모으기',tab:'photo'}];
+ {id:'moveall',title:'④ 사진 모으기',tab:'moveall'}];
 const fnState={};FN.forEach(f=>fnState[f.id]={folder:null,folderName:'미지정',running:false});
 function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(pn=>pn.classList.toggle('active',pn.id==='panel-'+tab));activeTab=tab}
 window.__fnProg=(done,total,elapsed,remain)=>{
@@ -1912,42 +1748,53 @@ async function runFn(id){
       if($('moveBtn').disabled)setStatus('폴더를 고르고 동영상을 선택한 뒤 다시 시작을 눌러주세요.');else await $('moveBtn').onclick()}
     else if(id==='moveall'){if(fnState.moveall.folder){state.moveall.destHandle=fnState.moveall.folder;$('destNameAll').textContent='목적 폴더: '+fnState.moveall.folderName;renderMoveTab('moveall')}
       if($('moveAllBtn').disabled)setStatus('폴더를 고르고 사진을 선택한 뒤 다시 시작을 눌러주세요.');else await $('moveAllBtn').onclick()}
-    else if(id==='doc'){await $('docBtn').onclick();
-      if(fnState.doc.folder&&docEntries.length){const targets=docEntries.filter(e=>e.checked&&e.parentHandle);
-        if(targets.length&&await requestReadWrite([fnState.doc.folder,...targets.map(e=>e.parentHandle)])){let moved=0;
-          for(const e of targets){try{let name=e.name;try{await fnState.doc.folder.getFileHandle(name);name=e.name.replace(/(\.[^.]+)$/,' (1)$1')}catch(err){}
-            const fh=await fnState.doc.folder.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(e.file);await w.close();
-            await e.parentHandle.removeEntry(e.name);moved++}catch(err){}}
-          docEntries=docEntries.filter(e=>!targets.includes(e));renderDocList();
-          setStatus('✅ 문서 사진 '+moved+'장을 지정 폴더로 이동했어요.')}}}
-    else if(id==='growth'){await $('growthBtn').onclick()}
   }catch(err){setStatus('실패: '+err.message)}
   fnState[id].running=false;currentFn=null;renderFnCards();
 }
+window.__setFnRunning=(id,on)=>{if(!fnState[id])return;fnState[id].running=on;currentFn=on?id:(currentFn===id?null:currentFn);renderFnCards()};
 function renderFnCards(){
   const grid=$('fnGrid');if(!grid)return;grid.innerHTML='';
   for(const f of FN){
     const st=fnState[f.id];const card=document.createElement('div');
     card.className='fnCard'+(st.running?' running':'');card.id='fn-'+f.id;
-    card.innerHTML='<div class="fnTitle"><span>'+f.title+'</span><button data-act="folder">📁 폴더 지정</button></div>'+
+    const selN=state[f.tab].entries.length;
+    const selNames=state[f.tab].sources.map(x=>x.label).join(', ');
+    card.innerHTML='<div class="fnTitle"><span>'+f.title+'</span><button data-act="folder">📁 저장 폴더 지정</button></div>'+
       '<div class="fnFolder">'+escapeHtml(st.folderName)+'</div>'+
+      '<button data-act="pick" class="fnPick">📂 검사할 폴더·파일 고르기</button>'+
+      '<div class="fnSel">'+(selN?escapeHtml(selNames)+' · '+selN+'개':'아직 안 골랐어요')+'</div>'+
+      '<button data-act="start" class="primary fnStart">▶ 시작</button>'+
       '<div class="fnStatus">'+(st.running?'▶ 진행 중':'대기 중')+'</div>'+
       '<div class="laser"><div></div></div>'+
-      '<div class="fnTime"><span class="fnTimeText"></span><span><button data-act="pause">⏸ 일시중단</button> <button data-act="stop">⏹ 멈춤</button></span></div>'+
-      '<div class="fnBtns"><button data-act="start" class="primary">▶ 시작</button></div>';
+      '<div class="fnTime"><span class="fnTimeText"></span><span><button data-act="pause">⏸ 일시중단</button> <button data-act="stop">⏹ 멈춤</button></span></div>';
     card.querySelector('[data-act=folder]').onclick=async()=>{
       try{const dir=await pickDirectory('dest');st.folder=dir;st.folderName=dir.name;
         if(f.id==='mover'){state.mover.destHandle=dir;$('destName').textContent='목적 폴더: '+dir.name;updateMoveBtn()}
         if(f.id==='moveall'){state.moveall.destHandle=dir;$('destNameAll').textContent='목적 폴더: '+dir.name;renderMoveTab('moveall')}
-        renderFnCards();setStatus(f.title+' 폴더 지정: '+dir.name);
+        renderFnCards();setStatus(f.title+' 저장 폴더 지정: '+dir.name);
       }catch(e){}};
     card.querySelector('[data-act=start]').onclick=()=>runFn(f.id);
+    card.querySelector('[data-act=pick]').onclick=async()=>{
+      switchTab(f.tab);
+      try{const dir=await pickDirectory('source');await rememberFolder(dir,'source');
+        setStatus(dir.name+' 폴더 읽는 중...');
+        await addFolderEntries(f.tab,dir);renderFnCards();
+      }catch(e){}};
     card.querySelector('[data-act=pause]').onclick=ev=>{fnPaused=!fnPaused;ev.target.textContent=fnPaused?'▶ 계속':'⏸ 일시중단';setStatus(fnPaused?'일시중단했어요.':'계속 진행해요.')};
     card.querySelector('[data-act=stop]').onclick=()=>{fnPaused=false;aiCancelled=true;analysisSeq++;setProg(0,0);setStatus('멈췄어요.')};
     grid.appendChild(card);
   }
 }
+document.querySelectorAll('.fnCard').length; // noop
 renderFnCards();
+for(const el of [$('flowFolder').closest('.row'),$('flowModeRow'),$('pickerHint')])if(el)el.style.display='none';
+{const fp=$('flowBar').previousElementSibling;if(fp&&fp.tagName==='P')fp.style.display='none'}
+$('modeAuto').onclick=async()=>{flowMode='auto';localStorage.setItem('flowMode','auto');renderFlowMode();await $('flowFolder').onclick();renderFnCards()};
+$('modeManual').onclick=()=>{flowMode='manual';localStorage.setItem('flowMode','manual');renderFlowMode();setStatus('메뉴얼 방식이에요. 카드마다 폴더를 고르고 ▶ 시작을 눌러주세요.')};
+$('setSim').onchange=e=>{$('simCheck').checked=e.target.checked;setStatus('설정을 바꿨어요. ▶ 시작을 눌러 다시 검사하세요.')};
+$('setSimRange').oninput=e=>{$('setSimVal').textContent=e.target.value+'%';$('simRange').value=e.target.value;$('simVal').textContent=e.target.value+'%'};
+$('setExact').onchange=e=>{for(const t of ['photo','video']){$(t+'ExactOnly').checked=e.target.checked;renderDup(t)}};
+document.querySelectorAll('input[name=setMode]').forEach(r=>r.onchange=()=>{for(const t of ['photo','video']){const x=document.querySelector('input[name="'+t+'Mode"][value="'+r.value+'"]');if(x)x.checked=true}setStatus('처리 방식을 바꿨어요.')});
 
 /* ---------- 원클릭 업그레이드 ---------- */
 let pendingUpdate=null;
