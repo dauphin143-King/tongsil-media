@@ -63,6 +63,11 @@ h2{letter-spacing:-.3px}
 .fnPick{width:100%;padding:8px;font-size:14px;margin:8px 0 4px;background:rgba(8,145,178,.25)}
 .fnSel{color:var(--muted);font-size:12px;text-align:right;margin-bottom:6px;word-break:break-all}
 .fnStart{width:100%;padding:8px;font-size:15px;font-weight:900}
+.fnStart.running{background:linear-gradient(120deg,#818cf8,#e91e9c);color:#fff;box-shadow:0 0 24px rgba(233,30,156,.55)}
+#fn-photo{border:2px solid #22d3ee;box-shadow:0 0 16px rgba(34,211,238,.33)}
+#fn-video{border:2px solid #e91e9c;box-shadow:0 0 16px rgba(233,30,156,.33)}
+#fn-mover{border:2px solid #2dd4bf;box-shadow:0 0 16px rgba(45,212,191,.33)}
+#fn-moveall{border:2px solid #f59e0b;box-shadow:0 0 16px rgba(245,158,11,.33)}
 .modeRow{display:flex;gap:8px;margin-bottom:10px}.modeRow button{flex:1;padding:9px;font-size:14px;font-weight:900}
 .setBox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:rgba(13,20,40,.6)}
 .setBox h3{margin:0 0 10px;color:#a5d8ff;font-size:17px}
@@ -333,7 +338,7 @@ label.chk:has(>input[type=checkbox]:checked){background:rgba(34,211,238,.1);box-
 const VIDEO_EXT=new Set(['mp4','mkv','mov','avi','webm','m4v','wmv','flv','3gp','ts','m2ts','mts','mpg','mpeg','vob','asf','divx','f4v','rm','rmvb','ogv','3g2']);
 const PHOTO_EXT=new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','heic','heif','avif','tif','tiff','dng','cr2','cr3','nef','arw','orf','rw2','raf','pef','srw']);
 const $=id=>document.getElementById(id);
-const APP_VERSION='2026.12.24.10';
+const APP_VERSION='2026.12.24.11';
 const UPDATE_BASE='https://dauphin143-king.github.io/tongsil-media/suite/';
 let activeTab='photo';
 const state={
@@ -1718,6 +1723,7 @@ window.__fnProg=(done,total,elapsed,remain)=>{
   if(!currentFn)return;const card=$('fn-'+currentFn);if(!card)return;
   card.querySelector('.laser>div').style.width=(total?Math.round(done/total*100):0)+'%';
   card.querySelector('.fnStatus').textContent='▶ 진행 중 '+done+'/'+total;
+  const sb=card.querySelector('[data-act=start]');if(sb){sb.textContent='▶ 진행 중 '+done+'/'+total;sb.classList.add('running')}
   card.querySelector('.fnTimeText').textContent='지난 시간 '+fmtDur(elapsed)+(done>0?' · 남은 시간 약 '+fmtDur(remain):'');
 };
 async function moveCheckedDupToFolder(tab,dest){
@@ -1787,7 +1793,7 @@ function renderFnCards(){
       '<div class="fnFolder">'+escapeHtml(st.folderName)+'</div>'+
       '<button data-act="pick" class="fnPick">📂 검사할 폴더·파일 고르기</button>'+
       '<div class="fnSel">'+(selN?escapeHtml(selNames)+' · '+selN+'개':'아직 안 골랐어요')+'</div>'+
-      '<button data-act="start" class="primary fnStart">▶ 시작</button>'+
+      '<button data-act="start" class="primary fnStart'+(st.running?' running':'')+'">'+(st.running?'▶ 진행 중':'▶ 시작')+'</button>'+
       '<div class="fnStatus">'+(st.running?'▶ 진행 중':'대기 중')+'</div>'+
       '<div class="laser"><div></div></div>'+
       '<div class="fnTime"><span class="fnTimeText"></span><span><button data-act="pause">⏸ 일시중단</button> <button data-act="stop">⏹ 멈춤</button></span></div>';
